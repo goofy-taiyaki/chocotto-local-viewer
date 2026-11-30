@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ja" data-theme="chocotto" data-public-site>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="description" content="ゲームフォルダを記憶して、次回から読み込む方法を案内します。">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./css/archive-theme.css?v=38bf744823b1">
+  <link rel="stylesheet" href="./style.css?v=d54cf8f46e4b">
+  <title>ゲームフォルダの説明書 | チョコットランド 素材ビューアー</title>
+  <script src="./js/archive-shell.js?v=38d75ae3a05e"></script>
+</head>
+<body>
+  <main class="shell">
+    <nav class="site-nav" aria-label="サイトナビゲーション">
+      <a class="nav-brand" href="./">チョコットランド</a>
+      <div class="nav-links">
+        <a href="./">トップ</a>
+        <a href="./equipment.html">キャラクターシミュレーター</a>
+        <a class="active" href="./guide.html" aria-current="page">説明書</a>
+      </div>
+    </nav>
+
+    <header class="intro">
+      <h1>ゲームフォルダの説明書</h1>
+      <p>一度選んだゲームフォルダを、同じブラウザのトップページとシミュレーターで使えます。</p>
+    </header>
+
+    <div class="views">
+      <section class="panel" aria-labelledby="first-use">
+        <h2 id="first-use">初回の設定</h2>
+        <ol>
+          <li>WindowsのEdgeまたはChromeで、<a href="./">トップページ</a>か<a href="./equipment.html">シミュレーター</a>を開きます。</li>
+          <li>「フォルダを選んで記憶」を押します。</li>
+          <li><code>choco.exe</code> と <code>.pak</code> が入っているフォルダを選びます。</li>
+          <li>ブラウザが確認を出したら、読み取りを許可します。</li>
+        </ol>
+        <p>標準の場所は <code>C:\Hange\JAPANESE\chocotto</code> です。別の場所にインストールした場合は実際のフォルダを選んでください。</p>
+      </section>
+
+      <section class="panel" aria-labelledby="next-use">
+        <h2 id="next-use">次に開くとき</h2>
+        <p>読み取り許可が残っていれば、ページを開くと記憶したフォルダを自動で読み込みます。BGMは一覧から曲を選んで再生します。</p>
+        <ul>
+          <li>確認が必要なときは「記憶したフォルダを読み込む」を押し、読み取りを許可します。</li>
+          <li>ブラウザが今後のアクセスも許可する選択肢を出したら、次回も自動で読み込みたい場合はそれを選びます。</li>
+          <li>記憶の機能が表示されないときは「今回だけ読み込む」で毎回フォルダを選べます。</li>
+        </ul>
+      </section>
+
+      <section class="panel" aria-labelledby="folder-control">
+        <h2 id="folder-control">フォルダの変更と解除</h2>
+        <ul>
+          <li>インストール先を移したときは「フォルダを選んで記憶」で新しい場所を選びます。</li>
+          <li>今のタブで一時的に止めるには「読み込みを解除」を押します。次回は記憶したフォルダを使えます。</li>
+          <li>次回から自動で開かないようにするには「フォルダの記憶を解除」を押します。</li>
+        </ul>
+        <p>ゲームファイルは読み取り専用で扱います。記憶に使うのはフォルダを再び開くためのブラウザ内の参照情報です。素材の処理はブラウザ内で行い、生成したマップ画像やGIFは一時表示します。</p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

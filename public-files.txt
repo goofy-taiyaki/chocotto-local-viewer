@@ -12,6 +12,7 @@ css/photo_studio.css
 data/avatar_parts_stats_data.js
 equipment.html
 gif-preview.js
+guide.html
 index.html
 js/archive-shell.js
 js/boost_catalog_data.js
@@ -37,6 +38,7 @@ js/slate_catalog_data.js
 js/special_cores_data.js
 local-game-files.js
 map-preview.js
+remembered-game-folder.js
 simulator-assets.js
 simulator-data.js
 simulator-map-labels.js

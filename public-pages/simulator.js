@@ -1,4 +1,5 @@
 import { createLocalGameFiles } from './local-game-files.js';
+import { bindRememberedGameFolder } from './remembered-game-folder.js?v=d30982669f30';
 import { releaseAvatarFrames, renderAvatarFrames } from './avatar-renderer.js';
 import { installSimulatorAssets } from './simulator-assets.js';
 import { loadSimulatorData } from './simulator-data.js';
@@ -9,6 +10,7 @@ const clear = document.getElementById('simulator-clear');
 const status = document.getElementById('simulator-source-status');
 const content = document.getElementById('simulator-content');
 const badge = document.getElementById('avatarMotionNotice');
+const requiredFiles = ['choco.exe', 'datam.pak', 'data.pak', 'image_avatar.pak'];
 let game = null;
 let initialize = null;
 const gameListeners = new Set();
@@ -126,41 +128,69 @@ function loadApplication() {
   });
 }
 
-picker.addEventListener('change', async () => {
-  const files = Array.from(picker.files);
-  picker.value = '';
+async function loadGameFolder(files, { reason, signal: selectionSignal } = {}) {
   if (!files.length) return;
+  if (window.chocottoApp) {
+    if (reason === 'choose') location.reload();
+    return;
+  }
+  initialize?.abort();
   const request = new AbortController();
   initialize = request;
+  selectionSignal?.addEventListener('abort', () => request.abort(), { once: true });
+  const { signal } = request;
   picker.disabled = true;
   status.textContent = '選択したゲーム原本から装備と職業データを読み込んでいます。';
   try {
     const source = createLocalGameFiles(files);
-    const required = ['choco.exe', 'datam.pak', 'data.pak', 'image_avatar.pak'];
-    if (required.some(name => !source.get(name))) {
-      throw new Error(required.join('、') + ' が入っているゲームフォルダを選んでください。');
+    if (requiredFiles.some(name => !source.get(name))) {
+      throw new Error(requiredFiles.join('、') + ' が入っているゲームフォルダを選んでください。');
     }
-    const catalog = await loadSimulatorData(source, { signal: request.signal });
-    request.signal.throwIfAborted();
+    const catalog = await loadSimulatorData(source, { signal });
+    signal.throwIfAborted();
     window.CHOC_EQUIPMENT_DATA = catalog.equipment;
     window.CHOC_JOB_REINFORCE_DATA = catalog.jobReinforce;
     setGame(source);
     await loadApplication();
-    request.signal.throwIfAborted();
+    signal.throwIfAborted();
     if (!window.chocottoApp) throw new Error('シミュレーターを初期化できませんでした。');
     content.inert = false;
     document.getElementById('btnOpenMasterData').disabled = false;
     clear.hidden = false;
     status.textContent = catalog.equipment.length.toLocaleString('ja-JP') + '件の装備を読み込みました。';
   } catch (error) {
-    if (request.signal.aborted) return;
+    if (signal.aborted) return;
     setGame(null);
     picker.disabled = false;
     status.textContent = error.message;
+    if (selectionSignal) throw error;
   }
+}
+
+picker.addEventListener('change', () => {
+  const files = Array.from(picker.files);
+  picker.value = '';
+  loadGameFolder(files);
+});
+
+const skipRestore = history.state?.skipGameFolderRestore === true;
+if (skipRestore) {
+  const state = { ...history.state };
+  delete state.skipGameFolderRestore;
+  history.replaceState(state, '');
+}
+
+const rememberedFolder = bindRememberedGameFolder({
+  root: document.querySelector('[data-remembered-game-folder]'),
+  picker,
+  onFiles: loadGameFolder,
+  onForget: () => location.reload(),
+  autoLoad: !skipRestore,
+  requiredFiles,
 });
 
 function unload() {
+  rememberedFolder.cancel();
   initialize?.abort();
   window.avatarRenderer?.reset();
   setGame(null);
@@ -169,7 +199,10 @@ function unload() {
   delete window.CHOC_JOB_REINFORCE_DATA;
 }
 
-clear.addEventListener('click', () => location.reload());
+clear.addEventListener('click', () => {
+  history.replaceState({ ...history.state, skipGameFolderRestore: true }, '');
+  location.reload();
+});
 window.addEventListener('pagehide', unload);
 window.addEventListener('pageshow', event => {
   if (event.persisted) location.reload();

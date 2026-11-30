@@ -16,10 +16,10 @@
   <!-- Stylesheet -->
   <link rel="stylesheet" href="css/equipment.css?v=20261106_core_icon_v1">
   <link rel="stylesheet" href="css/chocotto-official.css">
-  <link rel="stylesheet" href="css/archive-theme.css?v=8d44988b5be9">
+  <link rel="stylesheet" href="css/archive-theme.css?v=38bf744823b1">
   <link rel="stylesheet" href="css/archive-equipment.css?v=20261122_coord">
   <link rel="stylesheet" href="css/photo_studio.css?v=20261122_bgm">
-  <script src="js/archive-shell.js?v=e7072f5cea9c"></script>
+  <script src="js/archive-shell.js?v=38d75ae3a05e"></script>
   <script src="js/slate_catalog_data.js" defer></script>
   <script src="js/slate_catalog.js" defer></script>
   <link rel="stylesheet" href="css/boost_planner.css">
@@ -37,7 +37,7 @@
   <script src="js/liquid_plus_data.js?v=20261122" defer></script>
   <script src="js/doping_model.js?v=20261122_plus" defer></script>
   <script src="js/doping_workspace.js?v=20261122_plus" defer></script>
-  <link rel="stylesheet" href="./simulator.css?v=02f942939ce6">
+  <link rel="stylesheet" href="./simulator.css?v=8fce1c79094b">
 </head>
 <body class="equipment-page">
 
@@ -61,6 +61,7 @@
       <ul class="nav-links">
         <li><a href="./">トップ</a></li>
         <li><a href="equipment.html" class="active" aria-current="page">キャラクターシミュレーター</a></li>
+        <li><a href="./guide.html">説明書</a></li>
       </ul>
     </nav>
 
@@ -86,14 +87,22 @@
 
     <!-- Main Three-Window Layout (公式ゲーム画面完全再現: Item ── Pop-up ── Character) -->
   <section class="simulator-source" aria-label="ローカルゲームフォルダ">
-      <label for="simulator-game">ゲームフォルダ</label>
-      <p id="simulator-source-help">標準の場所か、<code>choco.exe</code> と <code>.pak</code> が入っているフォルダを選んでください。</p>
+      <h2>ゲームフォルダ</h2>
+      <p id="simulator-source-help"><code>choco.exe</code> と <code>.pak</code> が入っているフォルダを選んでください。</p>
+        <div class="archive-remembered-folder" data-remembered-game-folder hidden>
+          <button type="button" data-folder-choose>フォルダを選んで記憶</button>
+          <button type="button" data-folder-resume hidden>記憶したフォルダを読み込む</button>
+          <button type="button" data-folder-forget hidden>フォルダの記憶を解除</button>
+          <span data-folder-status role="status"></span>
+        </div>
       <div class="archive-folder-path">
         <code id="simulator-default-path">C:\Hange\JAPANESE\chocotto</code>
         <button type="button" data-copy-folder="simulator-default-path">パスをコピー</button>
         <span role="status"></span>
       </div>
-      <input id="simulator-game" type="file" webkitdirectory aria-describedby="simulator-source-help simulator-default-path">
+      <label>今回だけ読み込む
+        <input id="simulator-game" type="file" webkitdirectory aria-describedby="simulator-source-help simulator-default-path">
+      </label>
       <button id="simulator-clear" type="button" hidden>読み込みを解除</button>
       <p id="simulator-source-status" role="status"></p>
     </section>
@@ -1184,6 +1193,6 @@
   <script src="js/photo_walk.js?v=20261122_shadow"></script>
   <script src="js/photo_map_bgm.js?v=20261122"></script>
   <script src="js/photo_studio.js?v=20261122_bgm"></script>
-  <script type="module" src="./simulator.js"></script>
+  <script type="module" src="./simulator.js?v=f1b1a35b3778"></script>
 </body>
 </html>

@@ -15,8 +15,10 @@
     { file: 'bgm.html', label: 'サウンド', icon: 'sound' }
   ].filter(page => !publicSite ||
     page.file === 'index.html' || page.file === 'equipment.html');
+  if (publicSite) pages.push({ file: 'guide.html', label: '説明書', icon: 'guide' });
   const icons = {
     home: '<path d="m3 10 9-7 9 7v11h-6v-7H9v7H3Z"/>',
+    guide: '<path d="M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h5"/>',
     equipment: '<path d="m15 3 6 0 0 6-11 11-6-6Z M3 21l5-5 M3 13l8 8"/>',
     monsters: '<path d="m5 10-2-5 6 3h6l6-3-2 5v8l-4 3H9l-4-3Z M9 12v3 M15 12v3 M10 18h4"/>',
     jobs: '<path d="m3 17 18 0-8-14-3 8-2 3Z M2 20h20 M10 12l6 1"/>',

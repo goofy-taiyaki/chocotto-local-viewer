@@ -1,4 +1,5 @@
 import { createLocalGameFiles } from './local-game-files.js';
+import { bindRememberedGameFolder } from './remembered-game-folder.js?v=d30982669f30';
 import { listMaps, renderMap } from './map-preview.js';
 import { generateSpriteGif, listSprites } from './gif-preview.js';
 
@@ -217,25 +218,25 @@ function clearAll() {
   clear.disabled = true;
 }
 
-async function indexAssets(source, request, list, picker, element, unit) {
+async function indexAssets(source, signal, list, picker, element, unit) {
   status(element, '候補を確認しています。');
   try {
-    const rows = await list(source, { signal: request.signal });
-    if (request.signal.aborted) return;
+    const rows = await list(source, { signal });
+    if (signal.aborted) return;
     picker.set(rows);
     status(element, rows.length ? rows.length + unit + 'の候補があります。' : '表示できる候補が見つかりません。', !rows.length);
   } catch (error) {
-    if (!request.signal.aborted) status(element, error.message, true);
+    if (!signal.aborted) status(element, error.message, true);
   }
 }
 
-gamePicker.addEventListener('change', async () => {
-  const files = Array.from(gamePicker.files);
-  gamePicker.value = '';
+async function loadGameFolder(files, { signal: selectionSignal } = {}) {
   if (!files.length) return;
   resetGame();
   const request = new AbortController();
   gameLoad = request;
+  selectionSignal?.addEventListener('abort', () => request.abort(), { once: true });
+  const { signal } = request;
   clear.disabled = false;
   status(gameStatus, '選択したフォルダを確認しています。');
   const folderMusic = findMusic(files, true);
@@ -244,13 +245,19 @@ gamePicker.addEventListener('change', async () => {
     const source = createLocalGameFiles(files);
     game = source;
     await Promise.all([
-      indexAssets(source, request, listMaps, maps, byId('map-status'), '件'),
-      indexAssets(source, request, listSprites, sprites, byId('gif-status'), '件'),
+      indexAssets(source, signal, listMaps, maps, byId('map-status'), '件'),
+      indexAssets(source, signal, listSprites, sprites, byId('gif-status'), '件'),
     ]);
-    if (!request.signal.aborted) status(gameStatus, '選択したフォルダの確認が終わりました。');
+    if (!signal.aborted) status(gameStatus, '選択したフォルダの確認が終わりました。');
   } catch (error) {
-    if (!request.signal.aborted) status(gameStatus, error.message, true);
+    if (!signal.aborted) status(gameStatus, error.message, true);
   }
+}
+
+gamePicker.addEventListener('change', () => {
+  const files = Array.from(gamePicker.files);
+  gamePicker.value = '';
+  loadGameFolder(files);
 });
 
 musicPicker.addEventListener('change', () => {
@@ -259,5 +266,20 @@ musicPicker.addEventListener('change', () => {
   if (files.length) loadMusic(findMusic(files, false));
 });
 
-clear.addEventListener('click', clearAll);
-window.addEventListener('pagehide', clearAll);
+const rememberedFolder = bindRememberedGameFolder({
+  root: document.querySelector('[data-remembered-game-folder]'),
+  picker: gamePicker,
+  onFiles: loadGameFolder,
+  onForget: clearAll,
+});
+
+function clearCurrentGame() {
+  rememberedFolder.cancel();
+  clearAll();
+}
+
+clear.addEventListener('click', clearCurrentGame);
+window.addEventListener('pagehide', clearCurrentGame);
+window.addEventListener('pageshow', event => {
+  if (event.persisted) rememberedFolder.restore();
+});
