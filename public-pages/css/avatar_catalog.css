@@ -1,0 +1,24 @@
+.equipment-page .avatar-setting-modal-card { max-height: calc(100dvh - 24px); }
+.equipment-page .avatar-setting-modal-card > .chocotto-title-bar { flex-shrink: 0; }
+.equipment-page .avatar-modal-body { min-height: 0; overflow-y: auto; }
+.equipment-page .avatar-parts-scroll-frame { flex-shrink: 0; max-height: min(42dvh,420px); }
+.avatar-catalog-note { margin: 6px 0; color: var(--archive-muted); font-size: 12px; line-height: 1.6; }
+.avatar-catalog-migration { margin: 8px 0; padding: 9px 11px; border: 1px solid var(--archive-border); border-radius: 4px; color: var(--archive-text); background: var(--archive-surface); font-size: 12px; line-height: 1.6; }
+.avatar-catalog-migration[hidden] { display: none; }
+.avatar-catalog-preset-controls { display: grid; gap: 7px; padding: 12px; margin: 12px 0; border: 1px solid var(--archive-border); border-radius: 6px; background: var(--archive-surface); min-width: 0; }
+.avatar-catalog-preset-controls > label { font-size: 13px; font-weight: 800; }
+.avatar-catalog-preset-controls > select { box-sizing: border-box; width: 100%; min-width: 0; padding: 9px; color: var(--archive-text); background: var(--win-bg-light); border: 1px solid var(--archive-border); border-radius: 4px; }
+.avatar-catalog-preset-controls > p { margin: 0; color: var(--archive-muted); font-size: 12px; line-height: 1.6; }
+.equipment-page .avatar-part-row { grid-template-columns: 110px minmax(0,1fr); align-items: start; }
+.equipment-page .avatar-part-select-wrap { min-width: 0; }
+.equipment-page .avatar-part-select { width: 100%; min-width: 0; text-overflow: ellipsis; }
+.avatar-catalog-selection { grid-column: 2; min-width: 0; display: grid; gap: 5px; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.avatar-selected-description { color: var(--archive-text); }
+.avatar-selected-sources { display: flex; flex-wrap: wrap; gap: 6px 12px; }
+.avatar-selected-sources a { color: var(--archive-text); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 520px) {
+  .equipment-page .avatar-part-row { grid-template-columns: minmax(0,1fr); }
+  .equipment-page .avatar-part-name-badge { justify-self: start; }
+  .avatar-catalog-selection { grid-column: 1; }
+  .avatar-catalog-preset-controls { padding: 9px; }
+}

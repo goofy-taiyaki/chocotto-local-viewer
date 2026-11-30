@@ -79,14 +79,14 @@ export async function listMaps(game, { signal } = {}) {
   return maps.sort((left, right) => mapOrder.compare(left.label, right.label));
 }
 
-export async function renderMap(game, mapId, canvas, { signal } = {}) {
+export async function renderMap(game, mapId, canvas, { signal, nativeSize = false } = {}) {
   signal?.throwIfAborted();
   if (!MAP_PATH.test(mapId)) throw new Error('表示するマップを選んでください。');
   const bytes = await game.read(ARCHIVE, mapId, { signal });
   signal?.throwIfAborted();
   const { width, height, panels } = parseLayout(bytes);
-  const ratio = Math.min(1, MAX_WIDTH / width, MAX_HEIGHT / height);
-  const preview = canvas.ownerDocument.createElement('canvas');
+  const ratio = nativeSize ? 1 : Math.min(1, MAX_WIDTH / width, MAX_HEIGHT / height);
+  const preview = nativeSize ? canvas : canvas.ownerDocument.createElement('canvas');
   preview.width = Math.max(1, Math.round(width * ratio));
   preview.height = Math.max(1, Math.round(height * ratio));
   try {
@@ -118,14 +118,18 @@ export async function renderMap(game, mapId, canvas, { signal } = {}) {
         bitmap.close();
       }
     }
-    const display = canvas.getContext('2d');
-    if (!display) throw new Error('マップを表示できません。');
-    canvas.width = preview.width;
-    canvas.height = preview.height;
-    display.drawImage(preview, 0, 0);
+    if (!nativeSize) {
+      const display = canvas.getContext('2d');
+      if (!display) throw new Error('マップを表示できません。');
+      canvas.width = preview.width;
+      canvas.height = preview.height;
+      display.drawImage(preview, 0, 0);
+    }
     return { width, height, panels: panels.length };
+  } catch (error) {
+    if (nativeSize) canvas.width = canvas.height = 0;
+    throw error;
   } finally {
-    preview.width = 0;
-    preview.height = 0;
+    if (!nativeSize) preview.width = preview.height = 0;
   }
 }

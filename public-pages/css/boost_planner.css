@@ -1,0 +1,50 @@
+.equipment-page .boost-planner { margin: 14px 0; padding: 14px; border: 1px solid var(--archive-border); border-radius: 6px; background: var(--win-bg-light); min-width: 0; }
+.boost-planner > summary { font-weight: 800; cursor: pointer; }
+.boost-planner > summary span { color: var(--archive-muted); font-size: 12px; margin-left: 6px; }
+.boost-planner p { font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; }
+.boost-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+.boost-controls label { display: grid; gap: 6px; font-size: 12px; min-width: 0; }
+.boost-wide { grid-column: 1 / -1; }
+.boost-planner :is(select,input) { box-sizing: border-box; width: 100%; min-width: 0; padding: 8px; color: var(--archive-text); background: var(--archive-surface); border: 1px solid var(--archive-border); border-radius: 4px; }
+.boost-planner button { padding: 7px 12px; color: var(--archive-text); background: var(--archive-surface); border: 1px solid var(--archive-border); border-radius: 5px; cursor: pointer; }
+.boost-planner button:disabled { opacity: .45; cursor: default; }
+.boost-description { padding: 12px; background: var(--archive-surface); border-radius: 4px; }
+.boost-description p, .boost-source-text { white-space: pre-line; }
+.boost-icon { image-rendering: pixelated; object-fit: contain; vertical-align: middle; margin-right: 8px; }
+.boost-controls [hidden] { display: none; }
+.boost-notice { font-size: 12px; line-height: 1.6; color: var(--archive-muted); }
+.boost-steps { padding: 0; list-style: none; display: grid; gap: 12px; }
+.boost-steps > li { padding: 12px; border: 1px solid var(--archive-border); border-radius: 4px; min-width: 0; overflow-wrap: anywhere; }
+.boost-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.boost-steps > .boost-superseded { border-style: dashed; }
+.boost-superseded > strong { color: var(--archive-muted); }
+.boost-baseline { margin: 12px 0; padding: 10px; border: 1px solid var(--archive-border); border-radius: 5px; }
+.boost-baseline > label { display: grid; gap: 6px; margin-top: 12px; font-size: 12px; }
+.boost-baseline fieldset { border: 1px solid var(--archive-border); border-radius: 4px; margin: 12px 0; min-width: 0; padding: 10px; }
+.boost-baseline legend { font-size: 12px; padding: 0 5px; }
+.boost-input-grid, .boost-result-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; }
+.boost-input-grid label { display: grid; gap: 4px; font-size: 11px; }
+.boost-result { margin-top: 12px; }
+.boost-result-grid > div { background: var(--archive-surface); border: 1px solid var(--archive-border); border-radius: 4px; padding: 7px; }
+.boost-result-grid dt { font-size: 10px; color: var(--archive-muted); }
+.boost-result-grid dd { margin: 3px 0 0; font-weight: 800; font-size: 14px; overflow-wrap: anywhere; }
+.boost-planner [hidden] { display: none !important; }
+.boost-baseline .boost-set-policy { display:flex; align-items:center; gap:8px; }
+.boost-set-policy input { width:auto; }
+@media (max-width: 520px) { .boost-controls { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .boost-input-grid, .boost-result-grid { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+.boost-mannequin-presets { margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--archive-border); }
+.boost-mannequin-presets[hidden] { display: none; }
+.boost-mannequin-presets > h3, .mannequin-user-heading { margin: 8px 0; font-size: 16px; }
+.boost-mannequin-presets p { margin: 7px 0; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
+.boost-mannequin-preset-list { display: grid; gap: 12px; margin: 12px 0; }
+.boost-mannequin-preset { min-width: 0; border: 1px solid var(--archive-border); background: var(--archive-surface); border-radius: 6px; padding: 12px; }
+.boost-preset-heading { display: flex; gap: 8px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.boost-preset-heading h4 { margin: 0; font-size: 14px; }
+.boost-preset-score { color: var(--archive-text); font-size: 16px; font-variant-numeric: tabular-nums; }
+.boost-preset-character { color: var(--archive-muted); }
+.boost-mannequin-preset .mannequin-equip-preview { flex-wrap: wrap; margin: 10px 0; }
+.boost-preset-detail, .boost-preset-scope { font-size: 12px; line-height: 1.7; margin: 10px 0; overflow-wrap: anywhere; }
+.boost-preset-detail summary, .boost-preset-scope summary { cursor: pointer; }
+.boost-preset-detail ul, .boost-preset-detail ol { padding-left: 20px; }
+.boost-mannequin-preset > button { margin-top: 4px; }

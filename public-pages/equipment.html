@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark" data-public-simulator>
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src blob: data:; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>キャラクター・装備シミュレーター | チョコットランド アーカイブ</title>
+  <meta name="description" content="装備とアバターを組み合わせる、チョコットランドのキャラクターシミュレーター。装備の検索、錬成・特殊コアの選択、マネキンの保存に対応。">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Cpath fill=%22%23e5b248%22 d=%22M16 2 28 7v9c0 8-5 12-12 14C9 28 4 24 4 16V7z%22/%3E%3Cpath fill=%22%23131b2d%22 d=%22M16 7 23 10v6c0 5-3 8-7 9-4-1-7-4-7-9v-6z%22/%3E%3C/svg%3E">
+
+  <!-- Google Fonts -->
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="css/equipment.css?v=20261106_core_icon_v1">
+  <link rel="stylesheet" href="css/chocotto-official.css">
+  <link rel="stylesheet" href="css/archive-theme.css">
+  <link rel="stylesheet" href="css/archive-equipment.css?v=20261122_coord">
+  <link rel="stylesheet" href="css/photo_studio.css?v=20261122_bgm">
+  <script src="js/archive-shell.js"></script>
+  <script src="js/slate_catalog_data.js" defer></script>
+  <script src="js/slate_catalog.js" defer></script>
+  <link rel="stylesheet" href="css/boost_planner.css">
+  <link rel="stylesheet" href="css/avatar_catalog.css">
+  <script src="js/boost_catalog_data.js" defer></script>
+  <script src="js/boost_skill_sources.js" defer></script>
+  <script src="js/boost_engine.js?v=20261107_doping_v1" defer></script>
+  <script src="js/boost_rules.js" defer></script>
+  <script src="js/boost_optimizer_constraints.js" defer></script>
+  <script src="js/boost_planner.js?v=20261107_pet_v5" defer></script>
+  <script src="js/boost_mannequin_presets.js?v=20261106_joint_v1" defer></script>
+  <link rel="stylesheet" href="css/doping_workspace.css?v=20261122_plus">
+  <script src="js/doping_wing_data.js?v=20261107_v1" defer></script>
+  <script src="js/doping_pet_data.js?v=20261107_pet_v5" defer></script>
+  <script src="js/liquid_plus_data.js?v=20261122" defer></script>
+  <script src="js/doping_model.js?v=20261122_plus" defer></script>
+  <script src="js/doping_workspace.js?v=20261122_plus" defer></script>
+  <link rel="stylesheet" href="./simulator.css">
+</head>
+<body class="equipment-page">
+
+  <!-- Ambient background glow -->
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <div class="page-wrapper">
+
+    <!-- ==========================================
+         Unified Global Navigation Header
+         ========================================== -->
+    <nav class="site-nav">
+      <a href="index.html" class="nav-brand">
+        <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path fill="#f3871d" d="M16 2 28 7v9c0 8-5 12-12 14C9 28 4 24 4 16V7z"/>
+          <path fill="#ffffff" d="M16 7 23 10v6c0 5-3 8-7 9-4-1-7-4-7-9v-6z"/>
+        </svg>
+        <span>チョコットランド 総合アーカイブ</span>
+        <span class="nav-badge-official">ATLAS</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html">ポータル</a></li>
+        <li><a href="equipment.html" class="active">装備シミュ</a></li>
+      </ul>
+    </nav>
+
+
+    <!-- Header Section -->
+    <header class="site-header">
+      <div class="header-brand">
+        <div class="brand-emblem" aria-hidden="true"><img data-local-asset="assets/images/ui/game/home-weapon.png" alt="" width="32" height="32"></div>
+        <div class="brand-titles">
+          <span class="equipment-eyebrow">CHARACTER &amp; EQUIPMENT</span>
+          <h1>キャラクターシミュレーター</h1>
+          <p>装備を選んで、いつものキャラクターへ。</p>
+        </div>
+      </div>
+
+      <!-- Navigation links across site map -->
+      <nav class="header-nav" aria-label="シミュレーター資料">
+        <button type="button" class="nav-link-btn" id="btnOpenMasterData" disabled title="職業・錬成・計算式の資料を開く">
+          錬成・職業データ <span aria-hidden="true">↗</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- Main Three-Window Layout (公式ゲーム画面完全再現: Item ── Pop-up ── Character) -->
+  <section class="simulator-source" aria-label="ローカルゲームフォルダ">
+      <label for="simulator-game">ゲームフォルダ</label>
+      <p id="simulator-source-help"><code>choco.exe</code> と <code>.pak</code> が入っているフォルダを選んでください。</p>
+      <input id="simulator-game" type="file" webkitdirectory aria-describedby="simulator-source-help">
+      <button id="simulator-clear" type="button" hidden>読み込みを解除</button>
+      <p id="simulator-source-status" role="status"></p>
+    </section>
+    <div class="main-layout" id="simulator-content" inert>
+
+      <!-- =====================================================================
+           WINDOW 1: CHOCOTTO GAME "ITEM" INVENTORY (装備品インベントリ 5×4スロット)
+           ===================================================================== -->
+      <div class="equipment-picker-rail">
+      <section class="chocotto-item-window" id="itemWindow" aria-label="アイテムインベントリ">
+        <!-- Title bar -->
+        <div class="chocotto-title-bar">
+          <span class="chocotto-title-text game-title-text">Item</span>
+          <span class="game-window-caption">装備一覧</span>
+        </div>
+
+        <div class="chocotto-item-body">
+          <!-- Top tabs row: 所持品 (active), ハウジング, 47 / 55 (またはアイテム件数) -->
+          <div class="item-window-top-bar">
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span class="item-top-tab active">装備</span>
+            </div>
+            <div class="item-count-ratio">
+              <span id="inventoryCountRatio">47 / 55</span>
+            </div>
+          </div>
+
+          <!-- Filter & Search Controls within Item window -->
+          <div class="item-controls-bar">
+            <!-- Search input & sort select -->
+            <div style="display: flex; gap: 4px;">
+              <div class="item-search-box" style="flex: 1;">
+                <span class="search-ico" aria-hidden="true">🔍</span>
+                <input type="text" id="invSearchInput" placeholder="装備名・ひらがな・効果で検索..." autocomplete="off">
+                <button type="button" id="invSearchClearBtn" class="search-clear-btn" title="クリア">✕</button>
+              </div>
+              <select id="invSortSelect" style="border: 1.5px solid var(--win-border-tan); border-radius: 4px; font-size: 0.72rem; font-weight: 800; background: #fff; color: var(--win-navy); padding: 0 4px; cursor: pointer;">
+                <optgroup label="戦闘・魔法補正">
+                  <option value="atk">ATK 順 (攻撃力)</option>
+                  <option value="def">DEF 順 (防御力)</option>
+                  <option value="mat">MAT 順 (魔法攻撃)</option>
+                  <option value="mdf">MDF 順 (魔法防御)</option>
+                </optgroup>
+                <optgroup label="5大ステータス">
+                  <option value="pow">POW 順 (力)</option>
+                  <option value="int">INT 順 (知力)</option>
+                  <option value="spd">SPD 順 (素早さ)</option>
+                  <option value="vit">VIT 順 (体力)</option>
+                  <option value="luk">LUK 順 (幸運)</option>
+                </optgroup>
+                <optgroup label="HP・SP・機動力">
+                  <option value="hp">HP 順 (最大体力)</option>
+                  <option value="mp">SP 順 (最大気力)</option>
+                  <option value="mov">MOV 順 (移動速度)</option>
+                </optgroup>
+                <optgroup label="特殊効果・倍率">
+                  <option value="capture">捕獲率 順 (ペット)</option>
+                  <option value="exp">EXP 順 (経験値%)</option>
+                </optgroup>
+                <optgroup label="基本情報">
+                  <option value="lv">Lv 順 (高い順)</option>
+                  <option value="lv_asc">Lv 順 (低い順)</option>
+                  <option value="name">五十音 順</option>
+                  <option value="id">新着・ID 順</option>
+                </optgroup>
+              </select>
+            </div>
+
+            <!-- Part filter tabs (すべての装備 / 武器 / 盾 / 頭 / 背中 / 服 / 靴 / 手 / 首) -->
+            <div class="item-part-tabs">
+              <button type="button" class="part-tab-btn active" data-type="0">すべて</button>
+              <button type="button" class="part-tab-btn" data-type="1" data-slot="weapon">武器</button>
+              <button type="button" class="part-tab-btn" data-type="2" data-slot="shield">盾</button>
+              <button type="button" class="part-tab-btn" data-type="3" data-slot="head">頭</button>
+              <button type="button" class="part-tab-btn" data-type="4" data-slot="back">背</button>
+              <button type="button" class="part-tab-btn" data-type="9" data-slot="clothes">服</button>
+              <button type="button" class="part-tab-btn" data-type="5" data-slot="boots">靴</button>
+              <button type="button" class="part-tab-btn" data-type="6" data-slot="arms">手</button>
+              <button type="button" class="part-tab-btn" data-type="8" data-slot="neck">首</button>
+            </div>
+          </div>
+
+          <!-- 5x4 Grid: 20 slots per page (Official Inventory Grid) -->
+          <div class="inventory-grid-container">
+            <div class="inventory-slots-grid" id="inventorySlotsGrid">
+              <!-- 20 slots populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Pagination bar -->
+          <div class="inventory-pagination-bar" id="inventoryPagination">
+            <button type="button" id="btnInvPrevPage">◀ 前へ</button>
+            <span id="invPageDisplay">1 / 587</span>
+            <button type="button" id="btnInvNextPage">次へ ▶</button>
+          </div>
+
+          <!-- Bottom note -->
+          <div class="item-window-footer">
+            <div class="footer-note normal-picker-note">* クリックで詳細・錬成・特殊コア選択。「● 装備する」で装着</div>
+            <div class="footer-note coord-picker-note">装備を選び、「試着する」で見た目を確認できます。</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           WINDOW 2: CHOCOTTO GAME "POP-UP" TOOLTIP (公式ツールチップ完全再現)
+           ===================================================================== -->
+      <section class="chocotto-popup-window" id="popupWindow" aria-label="装備品詳細">
+        <div class="chocotto-title-bar">
+          <span class="chocotto-title-text game-title-text">Pop-up</span>
+          <button type="button" class="chocotto-title-close" id="popupCloseBtn" aria-label="装備詳細を閉じる"><img data-local-asset="assets/images/ui/game/window-close.png" width="20" height="20" alt=""></button>
+        </div>
+
+        <div class="popup-window-body" id="popupBody">
+          <!-- Populated dynamically: 添付画像中央の「友情ネックレス」と同一フォーマット -->
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           WINDOW 3: CHOCOTTO GAME "CHARACTER" WINDOW (公式忠実再現)
+           ===================================================================== -->
+      </div><!-- equipment-picker-rail -->
+      <aside class="simulator-panel" aria-label="装備シミュレーター">
+        <div class="chocotto-character-window" id="characterWindow" data-active-tab="status">
+
+          <!-- Window Title Bar -->
+          <div class="chocotto-title-bar">
+            <span class="chocotto-title-text game-title-text">Character</span>
+            <span class="game-window-caption">キャラクター</span>
+          </div>
+
+          <!-- Window Content Body -->
+          <div class="chocotto-window-body">
+
+            <!-- Job & Sub-header Row -->
+            <div class="chocotto-job-row">
+              <div class="job-badge-wrap">
+                <span class="pill-badge">職 業</span>
+                <span class="job-name-box" id="charJobName">オルタリエ</span>
+                <button type="button" class="gender-icon" id="genderToggleBtn" aria-label="ヘア・メイクを編集" aria-haspopup="dialog" aria-controls="charmakeModal" title="ヘア・メイクを編集">♂</button>
+                <span class="pill-badge" style="background: rgba(255,255,255,0.6); color: var(--archive-text); padding: 2px 6px; font-size: 0.7rem;">Lv <strong id="simCharLvDisplay">99</strong></span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <button type="button" class="mannequin-btn" id="btnOpenMannequinModal" title="装備マイセットの登録・保存・呼出">マネ<br>キン</button>
+              </div>
+            </div>
+
+            <!-- Tabs Bar (ステータス / コーデ / サブ / 石板) -->
+            <div class="chocotto-tabs-bar" id="charTabsBar">
+              <button type="button" class="choc-tab-btn active" data-tab="status">ステータス</button>
+              <button type="button" class="choc-tab-btn" data-tab="coord">コーデ</button>
+              <button type="button" class="choc-tab-btn" data-tab="sub">サブ</button>
+              <button type="button" class="choc-tab-btn" data-tab="slate">石板</button>
+              <span class="doping-tab-divider" aria-hidden="true">/</span>
+              <button type="button" class="choc-tab-btn" data-tab="doping-atk">アタリキ</button>
+              <button type="button" class="choc-tab-btn" data-tab="doping-def">マモリキ</button>
+              <button type="button" class="choc-tab-btn" data-tab="doping-mat">マジアタリキ</button>
+              <button type="button" class="choc-tab-btn" data-tab="doping-mdf">マジマモリキ</button>
+              <button type="button" class="choc-tab-btn" data-tab="doping-hp">HP</button>
+            </div>
+
+            <!-- Middle Section: Left (Slots & Avatar) | Right (POW/INT/SPD/VIT/LUK Table + Furiwake) -->
+            <section id="slatePanel" class="slate-panel" hidden aria-label="石板">
+              <div class="slate-heading"><img data-local-asset="assets/images/ui/slate/I_350404.png" alt="" width="32" height="32"><h3>石板</h3></div>
+              <label for="slateBoardList">装備する石板</label><select id="slateBoardList"></select>
+              <p id="slateBoardDescription"></p><p id="slateLevelNotice" role="status"></p>
+              <div class="slate-workbench">
+                <div><div id="slateGrid" class="slate-grid" aria-label="石板の装着枠"></div><p class="slate-help">枠を選択して希石を装着。線でつながる☆の祝福が効果を高めます。</p></div>
+                <div class="slate-editor">
+                  <h4 id="slateSlotLabel"></h4>
+                  <label for="slateGemList">装着する希石</label><select id="slateGemList"></select>
+                  <p id="slateGemDescription"></p>
+                  <div class="slate-actions"><button type="button" id="slateEquipGem">装着する</button><button type="button" id="slateRemoveGem">外す</button></div>
+                  <button type="button" id="slateClearGems" class="slate-clear">希石をすべて外す</button>
+                </div>
+              </div>
+              <h4>発動中の効果</h4><div id="slateEffects" class="slate-effects" aria-live="polite"></div>
+              <p id="slatePetNotice" class="slate-help"></p><ul id="slateEquippedList" class="slate-equipped-list"></ul>
+            </section>
+            <p id="slateCompositionNotice" class="slate-summary" aria-live="polite"></p>
+            <p id="slateAppliedSummary" class="slate-summary" aria-live="polite"></p>
+            <div class="chocotto-mid-section">
+
+              <!-- Left Equipment Stage (メイン装備) -->
+              <div class="choc-equipment-stage" id="charEquipStageMain">
+                <div class="coord-controls">
+                  <label><input type="checkbox" id="coordApply"> コーデを反映</label>
+                  <p>チェックすると、試着した部位をステータスタブのキャラクターに表示します。</p>
+                  <span id="coordSaveNotice" role="status"></span>
+                  <button type="button" class="photo-open" data-photo-open aria-haspopup="dialog" aria-controls="photoStudio">マップで記念撮影</button>
+                </div>
+
+                <!-- Top Row 4 Slots: Hand (手装備), Head (頭), Back (背中), Neck (首) -->
+                <div class="choc-slots-top-row">
+                  <!-- Hand (手装備: 指輪/腕パーツ) -->
+                  <div class="choc-slot-card" id="slot_arms" data-slot="arms" title="Hand (手・腕装備)">
+                    <div class="slot-pill-header">Hand</div>
+                    <div class="slot-reinforce-tag" id="tag_reinforce_arms" style="display: none;"></div>
+                    <div class="slot-icon-box">
+                      <img class="empty-icon" data-local-asset="assets/images/ui/game/Equip_Hand.png" alt="Hand">
+                    </div>
+                    <div class="slot-core-tag" id="tag_core_arms" style="display: none;"></div>
+                  </div>
+
+                  <!-- Head (頭) -->
+                  <div class="choc-slot-card" id="slot_head" data-slot="head" title="Head (頭)">
+                    <div class="slot-pill-header">Head</div>
+                    <div class="slot-reinforce-tag" id="tag_reinforce_head" style="display: none;"></div>
+                    <div class="slot-icon-box">
+                      <img class="empty-icon" data-local-asset="assets/images/ui/game/Equip_Head.png" alt="Head">
+                    </div>
+                    <div class="slot-core-tag" id="tag_core_head" style="display: none;"></div>
+                  </div>
+
+                  <!-- Back (背中) -->
+                  <div class="choc-slot-card" id="slot_back" data-slot="back" title="Back (背中)">
+                    <div class="slot-pill-header">Back</div>
+                    <div class="slot-reinforce-tag" id="tag_reinforce_back" style="display: none;"></div>
+                    <div class="slot-icon-box">
+                      <img class="empty-icon" data-local-asset="assets/images/ui/game/Equip_Back.png" alt="Back">
+                    </div>
+                    <div class="slot-core-tag" id="tag_core_back" style="display: none;"></div>
+                  </div>
+
+                  <!-- Neck (首) -->
+                  <div class="choc-slot-card" id="slot_neck" data-slot="neck" title="Neck (首)">
+                    <div class="slot-pill-header">Neck</div>
+                    <div class="slot-reinforce-tag" id="tag_reinforce_neck" style="display: none;"></div>
+                    <div class="slot-icon-box">
+                      <img class="empty-icon" data-local-asset="assets/images/ui/game/Equip_Neck.png" alt="Neck">
+                    </div>
+                    <div class="slot-core-tag" id="tag_core_neck" style="display: none;"></div>
+                  </div>
+                </div>
+
+                <!-- Mid Grid: Left 2 slots (Arms 武器, Clothes 服) + Center Avatar + Right 2 slots (Shield 盾, Boots 靴) -->
+                <div class="choc-mid-avatar-grid">
+                  <!-- Left column slots: Arms (武器), Clothes (服) -->
+                  <div class="choc-col-slots">
+                    <!-- Arms (武器: 刀/杖/剣) -->
+                    <div class="choc-slot-card" id="slot_weapon" data-slot="weapon" title="Arms (武器)">
+                      <div class="slot-pill-header">Arms</div>
+                      <div class="slot-reinforce-tag" id="tag_reinforce_weapon" style="display: none;"></div>
+                      <div class="slot-icon-box">
+                          <img class="empty-icon" data-local-asset="assets/images/ui/game/Equip_Arms.png" alt="Arms">
+                      </div>
+                      <div class="slot-core-tag" id="tag_core_weapon" style="display: none;"></div>
+                    </div>
+
+                    <!-- Clothes (服) -->
+                    <div class="choc-slot-card" id="slot_clothes" data-slot="clothes" title="Clothes (服)">
+                      <div class="slot-pill-header">Clothes</div>
+                      <div class="slot-reinforce-tag" id="tag_reinforce_clothes" style="display: none;"></div>
+                      <div class="slot-icon-box">
+                          <img class="empty-icon" data-local-asset="assets/images/ui/game/Equip_Clothes.png" alt="Clothes">
+                      </div>
+                      <div class="slot-core-tag" id="tag_core_clothes" style="display: none;"></div>
+                    </div>
+                  </div>
+
+                  <!-- Center Avatar Display (着せ替えCanvas & デフォルト待機アニメーションGIF) -->
+                  <div class="choc-avatar-display" id="chocAvatarContainer">
+                    <div id="avatarSurface">
+                      <canvas id="avatarCanvas" width="144" height="120" style="display: none;" aria-label="キャラクターの装備プレビュー"></canvas>
+                      <img class="avatar-hero-img" id="avatarHeroImg" data-local-asset="assets/images/ui/chocotto_avatar_hero_stand.gif" alt="キャラクターの装備プレビュー">
+                    </div>
+                    <button type="button" id="avatarViewToggle" aria-label="モーションと背景を選ぶ" title="モーションと背景を選ぶ" aria-controls="avatarViewControls" aria-expanded="false"><span>モーション・背景</span></button>
+                  </div>
+
+                  <!-- Right column slots: Shield (盾), Boots (靴) -->
+                  <div class="choc-col-slots">
+                    <div class="choc-slot-card" id="slot_shield" data-slot="shield" title="Shield (盾)">
+                      <div class="slot-pill-header">Shield</div>
+                      <div class="slot-reinforce-tag" id="tag_reinforce_shield" style="display: none;"></div>
+                      <div class="slot-icon-box">
+                          <img class="empty-icon" data-local-asset="assets/images/ui/game/Equip_Shield.png" alt="Shield">
+                      </div>
+                      <div class="slot-core-tag" id="tag_core_shield" style="display: none;"></div>
+                    </div>
+
+                    <div class="choc-slot-card" id="slot_boots" data-slot="boots" title="Boots (靴)">
+                      <div class="slot-pill-header">Boots</div>
+                      <div class="slot-reinforce-tag" id="tag_reinforce_boots" style="display: none;"></div>
+                      <div class="slot-icon-box">
+                          <img class="empty-icon" data-local-asset="assets/images/ui/game/Equip_Boots.png" alt="Boots">
+                      </div>
+                      <div class="slot-core-tag" id="tag_core_boots" style="display: none;"></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="avatarViewControls" hidden>
+                  <fieldset class="avatar-motion-options">
+                    <legend>モーション</legend>
+                    <label><input type="radio" name="avatarMotion" value="stand" checked>棒立ち</label>
+                    <label><input type="radio" name="avatarMotion" value="walk">歩く</label>
+                    <label><input type="radio" name="avatarMotion" value="sit">座る</label>
+                    <label><input type="radio" name="avatarMotion" value="attack">攻撃する</label>
+                  </fieldset>
+                  <label class="avatar-backdrop-option">背景マップを検索<input type="search" id="avatarBackdropSearch" placeholder="マップ名"></label>
+                  <label class="avatar-backdrop-option">背景マップ<select id="avatarBackdrop"></select></label>
+                  <small id="avatarBackdropNotice" role="status"></small>
+                  <button type="button" class="photo-open" data-photo-open aria-haspopup="dialog" aria-controls="photoStudio">マップで記念撮影</button>
+                </div>
+                <p id="avatarMotionNotice" role="status"></p>
+
+                <!-- Bottom Row: Unequip button, Waist slot, [詳細ステータス カードスロット ▶▶] (UIのみ) -->
+                <div class="choc-bottom-slots-row">
+                  <button type="button" class="coord-clear" id="coordClear">試着をすべて外す</button>
+                  <button type="button" class="btn-unequip-all" id="btnClearAll" title="すべての部位の装備を外します">
+                    <span>装備</span>
+                    <span>解除</span>
+                  </button>
+
+                  <!-- Waist (ベーシックブラックベルト 常時固定表示) -->
+                  <div class="waist-slot-card" id="slot_waist" title="Waist: ベーシックブラックベルト">
+                    <div class="slot-pill-header">Waist</div>
+                    <div class="waist-icon-box">
+                      <span style="position: absolute; top: 1px; right: 2px; font-size: 0.55rem; color: #10b981; font-weight: 900;">P</span>
+                      <img data-local-asset="assets/images/icons/I_170003.png" alt="ベーシックブラックベルト" style="image-rendering: pixelated;">
+                    </div>
+                  </div>
+
+                  <!-- [詳細ステータス カードスロット ▶▶] ボタン (公式完全準拠: UIのみ) -->
+                  <div class="btn-card-slot-toggle" id="btnCardSlotStaticUI" title="詳細ステータス・カードスロット">
+                    <span>詳細ステータス</span>
+                    <span class="purple-text">カードスロット ▶▶</span>
+                  </div>
+                </div>
+
+              </div>
+
+              <!-- Left Sub-Equipment Stage (サブ装備 4次職専用) -->
+              <div class="choc-equipment-stage choc-sub-equipment-stage" id="charEquipStageSub" style="display: none;">
+                <!-- Sub Stage Header -->
+                <div class="sub-stage-header">
+                  <span class="sub-stage-title">Sub Equip (サブ装備)</span>
+                  <span class="sub-stage-rate-badge">4次職反映率 50% (Lv10固定)</span>
+                </div>
+
+                <!-- Top Row 4 Slots: Hand (手), Head (頭), Back (背), Neck (首) -->
+                <div class="choc-slots-top-row">
+                  <div class="choc-slot-card sub-slot-card" id="sub_slot_arms" data-slot="arms" title="Sub Hand (サブ手・腕装備)">
+                    <div class="slot-pill-header">Hand</div>
+                    <div class="slot-reinforce-tag" id="tag_sub_reinforce_arms" style="display: none;"></div>
+                    <div class="slot-icon-box">
+                      <img class="empty-icon" data-local-asset="assets/images/ui/game/Equip_Hand.png" alt="Hand">
+                    </div>
+                  </div>
+                  <div class="choc-slot-card sub-slot-card" id="sub_slot_head" data-slot="head" title="Sub Head (サブ頭)">
+                    <div class="slot-pill-header">Head</div>
+                    <div class="slot-reinforce-tag" id="tag_sub_reinforce_head" style="display: none;"></div>
+                    <div class="slot-icon-box">
+                      <img class="empty-icon" data-local-asset="assets/images/ui/game/Equip_Head.png" alt="Head">
+                    </div>
+                  </div>
+                  <div class="choc-slot-card sub-slot-card" id="sub_slot_back" data-slot="back" title="Sub Back (サブ背中)">
+                    <div class="slot-pill-header">Back</div>
+                    <div class="slot-reinforce-tag" id="tag_sub_reinforce_back" style="display: none;"></div>
+                    <div class="slot-icon-box">
+                      <img class="empty-icon" data-local-asset="assets/images/ui/game/Equip_Back.png" alt="Back">
+                    </div>
+                  </div>
+                  <div class="choc-slot-card sub-slot-card" id="sub_slot_neck" data-slot="neck" title="Sub Neck (サブ首)">
+                    <div class="slot-pill-header">Neck</div>
+                    <div class="slot-reinforce-tag" id="tag_sub_reinforce_neck" style="display: none;"></div>
+                    <div class="slot-icon-box">
+                      <img class="empty-icon" data-local-asset="assets/images/ui/game/Equip_Neck.png" alt="Neck">
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Mid Grid: Left 2 slots (Arms 武器, Clothes 服) + Center Info + Right 2 slots (Shield 盾, Boots 靴) -->
+                <div class="choc-mid-avatar-grid">
+                  <div class="choc-col-slots">
+                    <div class="choc-slot-card sub-slot-card" id="sub_slot_weapon" data-slot="weapon" title="Sub Arms (サブ武器)">
+                      <div class="slot-pill-header">Arms</div>
+                    <div class="slot-reinforce-tag" id="tag_sub_reinforce_weapon" style="display: none;"></div>
+                      <div class="slot-icon-box">
+                        <img class="empty-icon" data-local-asset="assets/images/ui/game/Equip_Arms.png" alt="Arms">
+                      </div>
+                    </div>
+                    <div class="choc-slot-card sub-slot-card" id="sub_slot_clothes" data-slot="clothes" title="Sub Clothes (サブ服)">
+                      <div class="slot-pill-header">Clothes</div>
+                    <div class="slot-reinforce-tag" id="tag_sub_reinforce_clothes" style="display: none;"></div>
+                      <div class="slot-icon-box">
+                        <img class="empty-icon" data-local-asset="assets/images/ui/game/Equip_Clothes.png" alt="Clothes">
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Center Sub Info Display -->
+                  <div class="sub-center-display">
+                    <div class="sub-center-icon">🛡️</div>
+                    <div class="sub-center-title">4次職専用</div>
+                    <div class="sub-center-desc">基本ステータス・強化錬成 50% 反映<br><span class="sub-center-subnote">※セット効果・特殊能力は除外</span></div>
+                  </div>
+
+                  <div class="choc-col-slots">
+                    <div class="choc-slot-card sub-slot-card" id="sub_slot_shield" data-slot="shield" title="Sub Shield (サブ盾)">
+                      <div class="slot-pill-header">Shield</div>
+                    <div class="slot-reinforce-tag" id="tag_sub_reinforce_shield" style="display: none;"></div>
+                      <div class="slot-icon-box">
+                        <img class="empty-icon" data-local-asset="assets/images/ui/game/Equip_Shield.png" alt="Shield">
+                      </div>
+                    </div>
+                    <div class="choc-slot-card sub-slot-card" id="sub_slot_boots" data-slot="boots" title="Sub Boots (サブ靴)">
+                      <div class="slot-pill-header">Boots</div>
+                    <div class="slot-reinforce-tag" id="tag_sub_reinforce_boots" style="display: none;"></div>
+                      <div class="slot-icon-box">
+                        <img class="empty-icon" data-local-asset="assets/images/ui/game/Equip_Boots.png" alt="Boots">
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Bottom Row: Sub Unequip button -->
+                <div class="choc-bottom-slots-row">
+                  <button type="button" class="btn-unequip-all btn-unequip-sub-all" id="btnSubClearAll" title="すべてのサブ装備を外します">
+                    <span>サブ</span>
+                    <span>解除</span>
+                  </button>
+                  <div class="sub-equip-hint-tag">
+                    <span>※「サブ」タブを開いた状態で装備選択すると装着されます</span>
+                  </div>
+                </div>
+
+                <!-- 4次職専用 ロックオーバーレイ (4次職以外で表示) -->
+                <div class="sub-lock-overlay" id="subEquipLockOverlay" style="display: none;">
+                  <div class="sub-lock-box">
+                    <div class="sub-lock-icon">🔒</div>
+                    <div class="sub-lock-title">4次職専用機能</div>
+                    <p class="sub-lock-desc">
+                      サブ装備は4次職（アラミカグラ、アルヴライド、ノクスティア、ニルバディオ、オルタリエ）のみ利用可能です。
+                    </p>
+                    <button type="button" class="btn-sub-lock-change-job" id="btnSubLockChangeJob">4次職へ変更する</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Column: Stats Table (POW, INT, SPD, VIT, LUK) + Furiwake Button on Right -->
+              <div class="choc-stats-right-col">
+                <div class="choc-stats-table-box">
+                  <div class="stats-table-header">
+                    <span></span>
+                    <span class="pill" id="dopingCharacterHeading">キャラ</span>
+                    <span class="pill" id="boostEquipmentHeading">装備</span>
+                  </div>
+
+                  <!-- POW Row -->
+                  <div class="stats-table-row">
+                    <div class="stat-label-pill">POW</div>
+                    <div class="stat-val-base" id="statBasePow">2</div>
+                    <div class="stat-val-equip" id="simTotalPow">0</div>
+                  </div>
+
+                  <!-- INT Row -->
+                  <div class="stats-table-row">
+                    <div class="stat-label-pill">INT</div>
+                    <div class="stat-val-base" id="statBaseInt">2</div>
+                    <div class="stat-val-equip" id="simTotalInt">0</div>
+                  </div>
+
+                  <!-- SPD Row -->
+                  <div class="stats-table-row">
+                    <div class="stat-label-pill">SPD</div>
+                    <div class="stat-val-base" id="statBaseSpd">156</div>
+                    <div class="stat-val-equip" id="simTotalSpd">0</div>
+                  </div>
+
+                  <!-- VIT Row -->
+                  <div class="stats-table-row">
+                    <div class="stat-label-pill">VIT</div>
+                    <div class="stat-val-base" id="statBaseVit">2</div>
+                    <div class="stat-val-equip" id="simTotalVit">0</div>
+                  </div>
+
+                  <!-- LUK Row -->
+                  <div class="stats-table-row">
+                    <div class="stat-label-pill">LUK</div>
+                    <div class="stat-val-base" id="statBaseLuk">71</div>
+                    <div class="stat-val-equip" id="simTotalLuk">0</div>
+                  </div>
+                </div>
+
+                <!-- Furiwake Button (Right aligned under stats table - Official client reproduction) -->
+                <div class="furiwake-btn-wrapper">
+                  <button type="button" class="btn-furiwake-action" id="btnLevelSet" title="ステータス振り分け・職業・Lv設定を開く">ふりわけ</button>
+                </div>
+
+                <!-- Avatar Setting Area (ふりわけボタン下の余白でアバターの調整) -->
+                <div class="avatar-stats-adjust-area" id="avatarAdjustArea">
+                  <div class="avatar-adjust-btn-wrap">
+                    <button type="button" class="btn-avatar-setting-action" id="btnOpenAvatarModal" title="アバター部位別ステータス設定を開く">アバター設定</button>
+                  </div>
+                  <p id="avatarCatalogMigrationNotice" class="avatar-catalog-migration" role="status" hidden></p>
+                  <!-- 着用中アバターステータスの一覧表示エリア -->
+                  <div class="avatar-active-stats-card" id="avatarActiveStatsCard">
+                    <div class="avatar-active-stats-title">
+                      <span>アバター着用ステータス</span>
+                      <span class="avatar-active-count-badge" id="avatarActiveCountBadge">0部位</span>
+                    </div>
+                    <div class="avatar-active-stats-grid" id="avatarActiveStatsGrid">
+                      <!-- JS動的描画: POW +12, INT +6, HP +2016 等 -->
+                      <span class="avatar-stat-empty-hint">未着用</span>
+                    </div>
+                  </div>
+
+                  <!-- 発動中セット効果の表示エリア -->
+                  <div class="set-effects-active-card" id="activeSetEffectsCard">
+                    <div class="set-effects-card-title">
+                      <span>装備セット効果</span>
+                      <span class="set-effects-count-badge" id="setEffectsCountBadge">0組</span>
+                    </div>
+                    <div class="set-effects-list-box" id="setEffectsListBox">
+                      <span class="set-effects-empty-hint">なし</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+
+            </div>
+
+            <p id="boostTotalsNotice" class="boost-notice" role="status" hidden></p>
+            <!-- Bottom Combat & Special Stats Board (HP, ATK, DEF etc.) -->
+            <div class="choc-bottom-stats-board">
+              <!-- Row 1 -->
+              <div class="choc-stat-item highlight-blue">
+                <span class="item-tag">HP</span>
+                <span class="item-num" id="simFinalHp">26111</span>
+              </div>
+              <div class="choc-stat-item highlight-blue">
+                <span class="item-tag">SP</span>
+                <span class="item-num" id="simFinalMp">6980</span>
+              </div>
+              <div class="choc-stat-item">
+                <span class="item-tag">EXP</span>
+                <span class="item-num" id="simTotalExp">1.00倍</span>
+              </div>
+              <div class="choc-stat-item highlight-blue">
+                <span class="item-tag">HPR</span>
+                <span class="item-num" id="simTotalHpr">+4.0%</span>
+              </div>
+
+              <!-- Row 2 -->
+              <div class="choc-stat-item">
+                <span class="item-tag">ATK</span>
+                <span class="item-num" id="simFinalAtk">960</span>
+              </div>
+              <div class="choc-stat-item">
+                <span class="item-tag">MAT</span>
+                <span class="item-num" id="simFinalMat">506</span>
+              </div>
+              <div class="choc-stat-item">
+                <span class="item-tag">MOV</span>
+                <span class="item-num" id="simFinalMov">278</span>
+              </div>
+              <div class="choc-stat-item highlight-blue">
+                <span class="item-tag">SPR</span>
+                <span class="item-num" id="simTotalSpr">+6.0%</span>
+              </div>
+
+              <!-- Row 3 -->
+              <div class="choc-stat-item">
+                <span class="item-tag">DEF</span>
+                <span class="item-num" id="simFinalDef">875</span>
+              </div>
+              <div class="choc-stat-item">
+                <span class="item-tag">MDF</span>
+                <span class="item-num" id="simFinalMdf">1435</span>
+              </div>
+              <div class="choc-stat-item">
+                <span class="item-tag">DRN</span>
+                <span class="item-num" id="simTotalDrn">0</span>
+              </div>
+              <div class="choc-stat-item highlight-blue">
+                <span class="item-tag" style="background: #be185d;">PET</span>
+                <span class="item-num" id="simTotalCapture" style="color: #be185d;">+0.0%</span>
+              </div>
+            </div>
+
+            <section id="dopingStatusControls" class="doping-box" aria-label="使用するドーピング" hidden></section>
+
+            <!-- Bottom Message Box & Close Button -->
+            <div class="choc-bottom-bar">
+              <div class="choc-message-box" id="simMessageBar">
+                装備を選択すると合計ステータスが自動計算されます
+              </div>
+              <button type="button" class="choc-close-btn" id="btnWindowClose">
+                <span>●</span>
+                <span>とじる</span>
+              </button>
+            </div>
+
+          </div>
+        </div>
+      </aside>
+
+    </div>
+
+
+    <!-- Item Detail Modal (Game Tooltip Reproduction) -->
+    <div class="modal-overlay" id="itemDetailModal" role="dialog" aria-modal="true" aria-label="装備品詳細">
+      <div class="detail-modal">
+        <button type="button" class="modal-close-btn" id="modalCloseBtn" aria-label="閉じる">✕</button>
+        <div id="modalContent">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Status Furiwake Modal (ステータス振り分け & 職業/Lv設定) -->
+    <div class="modal-overlay" id="furiwakeModal" role="dialog" aria-modal="true" aria-label="ステータス振り分け">
+      <div class="detail-modal" style="max-width: 520px;">
+        <button type="button" class="modal-close-btn" id="furiwakeCloseBtn" aria-label="閉じる">✕</button>
+        <div class="detail-modal-header">
+          <div class="modal-item-name">📊 キャラクター基本ステータス設定</div>
+          <div class="modal-item-kana">初期ステータス · ポイント振り分け · 職業 · レベル</div>
+        </div>
+
+        <div style="background: var(--win-bg-light); border: 1.5px solid var(--win-border-tan); border-radius: 6px; padding: 12px; margin-bottom: 12px;">
+          <!-- 職業 & レベル選択 -->
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px;">
+            <div>
+              <label style="font-size: 0.75rem; font-weight: 800; color: var(--win-navy); display: block; margin-bottom: 4px;">職業選択</label>
+              <select id="selJob" style="width: 100%; padding: 6px; border: 1.5px solid var(--win-border-tan); border-radius: 4px; font-weight: 800; background: #ffffff; color: var(--win-navy);">
+                <!-- Populated dynamically from JobList -->
+              </select>
+            </div>
+            <div>
+              <label style="font-size: 0.75rem; font-weight: 800; color: var(--win-navy); display: block; margin-bottom: 4px;">キャラクターLv (1～99)</label>
+              <input type="number" id="inputCharLv" min="1" max="99" value="99" style="width: 100%; padding: 6px; border: 1.5px solid var(--win-border-tan); border-radius: 4px; font-weight: 800; background: #ffffff; color: var(--win-navy); text-align: center;">
+            </div>
+          </div>
+
+          <!-- ポイント状況サマリーバー -->
+          <div style="background: #ffffff; border: 1px solid var(--win-border-tan); border-radius: 6px; padding: 8px 12px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
+            <div style="display: flex; align-items: center; gap: 10px; font-size: 0.78rem; font-weight: 800;">
+              <div>総獲得: <span id="furiwakeTotalPt" style="color: #2563eb; font-size: 0.95rem;">256</span> pt</div>
+              <div>残り: <span id="furiwakeRemainPt" style="color: #16a34a; font-size: 1.05rem; font-weight: 900;">0</span> pt</div>
+              <div style="color: var(--archive-muted); font-size: 0.72rem;">(割振済: <span id="furiwakeUsedPt">256</span> pt)</div>
+            </div>
+            <div style="display: flex; gap: 4px;">
+              <button type="button" class="btn-step-mini" id="btnFuriwakeReset" style="background: #f1f5f9; border-color: #cbd5e1; color: var(--archive-muted); font-size: 0.7rem; padding: 3px 6px;" title="職業の初期ステータスに戻します">職業初期値</button>
+              <button type="button" class="btn-step-mini" id="btnFuriwakeAll1" style="background: #fee2e2; border-color: #fca5a5; color: #b91c1c; font-size: 0.7rem; padding: 3px 6px;" title="ステータス振り直し機能: 全ステータスを1にして初期値分もすべてポイントに還元します">ALL 1 (全還元)</button>
+            </div>
+          </div>
+
+          <!-- 各ステータス基本値リスト -->
+          <div style="border-top: 1px dashed var(--win-border-tan); padding-top: 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <span style="font-size: 0.75rem; font-weight: 800; color: var(--win-navy);">各ステータス基本値（初期値 ＋ 振り分けポイント）</span>
+              <span style="font-size: 0.7rem; color: var(--archive-muted);">下限: 1 / 上限: 初期値 ＋ 149</span>
+            </div>
+            
+            <!-- POW -->
+            <div class="furiwake-row">
+              <div style="display: flex; flex-direction: column;">
+                <span style="font-weight: 800; color: #ef4444; font-size: 0.85rem;">POW (力)</span>
+                <span id="labelPowLimit" style="font-size: 0.68rem; color: var(--archive-muted);">初期:2 / 上限:151 (下限:1)</span>
+              </div>
+              <input type="range" id="rngPow" min="1" max="151" value="2">
+              <input type="number" id="numPow" class="furiwake-num-input" min="1" max="151" value="2">
+              <div style="display: flex; gap: 2px;">
+                <button type="button" class="btn-step-mini" data-step-stat="pow" data-stat-delta="-10">-10</button>
+                <button type="button" class="btn-step-mini" data-step-stat="pow" data-stat-delta="-1">-1</button>
+                <button type="button" class="btn-step-mini" data-step-stat="pow" data-stat-delta="1">+1</button>
+                <button type="button" class="btn-step-mini" data-step-stat="pow" data-stat-delta="10">+10</button>
+                <button type="button" class="btn-step-mini" data-max-stat="pow" style="color: #ef4444; font-size: 0.68rem;" title="残ポイントをすべてPOWへ極振り">極</button>
+              </div>
+            </div>
+
+            <!-- INT -->
+            <div class="furiwake-row">
+              <div style="display: flex; flex-direction: column;">
+                <span style="font-weight: 800; color: #0284c7; font-size: 0.85rem;">INT (知力)</span>
+                <span id="labelIntLimit" style="font-size: 0.68rem; color: var(--archive-muted);">初期:2 / 上限:151 (下限:1)</span>
+              </div>
+              <input type="range" id="rngInt" min="1" max="151" value="2">
+              <input type="number" id="numInt" class="furiwake-num-input" min="1" max="151" value="2">
+              <div style="display: flex; gap: 2px;">
+                <button type="button" class="btn-step-mini" data-step-stat="int" data-stat-delta="-10">-10</button>
+                <button type="button" class="btn-step-mini" data-step-stat="int" data-stat-delta="-1">-1</button>
+                <button type="button" class="btn-step-mini" data-step-stat="int" data-stat-delta="1">+1</button>
+                <button type="button" class="btn-step-mini" data-step-stat="int" data-stat-delta="10">+10</button>
+                <button type="button" class="btn-step-mini" data-max-stat="int" style="color: #0284c7; font-size: 0.68rem;" title="残ポイントをすべてINTへ極振り">極</button>
+              </div>
+            </div>
+
+            <!-- SPD -->
+            <div class="furiwake-row">
+              <div style="display: flex; flex-direction: column;">
+                <span style="font-weight: 800; color: #10b981; font-size: 0.85rem;">SPD (素早さ)</span>
+                <span id="labelSpdLimit" style="font-size: 0.68rem; color: var(--archive-muted);">初期:5 / 上限:154 (下限:1)</span>
+              </div>
+              <input type="range" id="rngSpd" min="1" max="154" value="5">
+              <input type="number" id="numSpd" class="furiwake-num-input" min="1" max="154" value="5">
+              <div style="display: flex; gap: 2px;">
+                <button type="button" class="btn-step-mini" data-step-stat="spd" data-stat-delta="-10">-10</button>
+                <button type="button" class="btn-step-mini" data-step-stat="spd" data-stat-delta="-1">-1</button>
+                <button type="button" class="btn-step-mini" data-step-stat="spd" data-stat-delta="1">+1</button>
+                <button type="button" class="btn-step-mini" data-step-stat="spd" data-stat-delta="10">+10</button>
+                <button type="button" class="btn-step-mini" data-max-stat="spd" style="color: #10b981; font-size: 0.68rem;" title="残ポイントをすべてSPDへ極振り">極</button>
+              </div>
+            </div>
+
+            <!-- VIT -->
+            <div class="furiwake-row">
+              <div style="display: flex; flex-direction: column;">
+                <span style="font-weight: 800; color: #f59e0b; font-size: 0.85rem;">VIT (体力)</span>
+                <span id="labelVitLimit" style="font-size: 0.68rem; color: var(--archive-muted);">初期:2 / 上限:151 (下限:1)</span>
+              </div>
+              <input type="range" id="rngVit" min="1" max="151" value="2">
+              <input type="number" id="numVit" class="furiwake-num-input" min="1" max="151" value="2">
+              <div style="display: flex; gap: 2px;">
+                <button type="button" class="btn-step-mini" data-step-stat="vit" data-stat-delta="-10">-10</button>
+                <button type="button" class="btn-step-mini" data-step-stat="vit" data-stat-delta="-1">-1</button>
+                <button type="button" class="btn-step-mini" data-step-stat="vit" data-stat-delta="1">+1</button>
+                <button type="button" class="btn-step-mini" data-step-stat="vit" data-stat-delta="10">+10</button>
+                <button type="button" class="btn-step-mini" data-max-stat="vit" style="color: #f59e0b; font-size: 0.68rem;" title="残ポイントをすべてVITへ極振り">極</button>
+              </div>
+            </div>
+
+            <!-- LUK -->
+            <div class="furiwake-row">
+              <div style="display: flex; flex-direction: column;">
+                <span style="font-weight: 800; color: #8b5cf6; font-size: 0.85rem;">LUK (運)</span>
+                <span id="labelLukLimit" style="font-size: 0.68rem; color: var(--archive-muted);">初期:1 / 上限:150 (下限:1)</span>
+              </div>
+              <input type="range" id="rngLuk" min="1" max="150" value="1">
+              <input type="number" id="numLuk" class="furiwake-num-input" min="1" max="150" value="1">
+              <div style="display: flex; gap: 2px;">
+                <button type="button" class="btn-step-mini" data-step-stat="luk" data-stat-delta="-10">-10</button>
+                <button type="button" class="btn-step-mini" data-step-stat="luk" data-stat-delta="-1">-1</button>
+                <button type="button" class="btn-step-mini" data-step-stat="luk" data-stat-delta="1">+1</button>
+                <button type="button" class="btn-step-mini" data-step-stat="luk" data-stat-delta="10">+10</button>
+                <button type="button" class="btn-step-mini" data-max-stat="luk" style="color: #8b5cf6; font-size: 0.68rem;" title="残ポイントをすべてLUKへ極振り">極</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+          <button type="button" class="btn-equip-toggle" id="btnApplyFuriwake" style="padding: 8px 18px;">反映して閉じる</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Official Master Data Reference Modal (公式マスター参照) -->
+    <div class="modal-overlay" id="masterDataModal" role="dialog" aria-modal="true" aria-label="公式マスターデータ参照">
+      <div class="detail-modal" style="max-width: 800px; width: 92%;">
+        <button type="button" class="modal-close-btn" id="masterCloseBtn" aria-label="閉じる">✕</button>
+        <div class="detail-modal-header">
+          <div class="modal-item-name">📖 公式マスターデータ参照</div>
+          <div class="modal-item-kana">錬成確率・職業ボーナス・ステータス仕様マスター</div>
+        </div>
+
+        <div class="master-tabs-bar">
+          <button type="button" class="master-tab-btn active" data-tab="tabReinforce">錬成テーブル (ReinforceItem)</button>
+          <button type="button" class="master-tab-btn" data-tab="tabJobs">全職業一覧 (JobList)</button>
+          <button type="button" class="master-tab-btn" data-tab="tabFormulas">ステータス計算式・仕様</button>
+          <button type="button" class="master-tab-btn" data-tab="tabStats">装備抽出データ統計</button>
+        </div>
+
+        <!-- Tab 1: Reinforce Table -->
+        <div class="master-tab-pane active" id="tabReinforce">
+          <p style="font-size: 0.78rem; color: var(--archive-muted); margin-bottom: 8px;">
+            ※ チョコットランド公式の錬成レベル1〜20における上昇値および成功確率（千分率）です。
+          </p>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div>
+              <h4 style="font-size: 0.82rem; color: #ea580c; margin-bottom: 4px;">🗡️ 武器錬成 (Type 101: ATK上昇)</h4>
+              <table class="master-data-table" id="tblReinforceWeapon">
+                <!-- Populated dynamically -->
+              </table>
+            </div>
+            <div>
+              <h4 style="font-size: 0.82rem; color: #0284c7; margin-bottom: 4px;">🛡️ 防具錬成 (Type 102: DEF上昇)</h4>
+              <table class="master-data-table" id="tblReinforceArmor">
+                <!-- Populated dynamically -->
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Jobs List -->
+        <div class="master-tab-pane" id="tabJobs">
+          <p style="font-size: 0.78rem; color: var(--archive-muted); margin-bottom: 8px;">
+            ※ 公式データに基づく全65職業の一覧です（冒険者、1次職、2次職、3次職、4次職）。
+          </p>
+          <table class="master-data-table" id="tblJobsMaster">
+            <!-- Populated dynamically -->
+          </table>
+        </div>
+
+        <!-- Tab 3: Formula Guide -->
+        <div class="master-tab-pane" id="tabFormulas">
+          <div class="modal-desc-box" style="margin-bottom: 12px;">
+            <h4 style="color: var(--win-navy); margin-bottom: 6px;">📐 チョコットランド公式ステータス計算ロジック</h4>
+            <ul style="padding-left: 20px; font-size: 0.8rem; line-height: 1.8;">
+              <li><strong>ステータス表示形式</strong>: <code>{基本値} + {装備補正}</code>（左が初期値＋ふりわけ、右が装備合計）</li>
+              <li><strong>ATK (物理攻撃力)</strong>: <code>(POW合計 × 2) + 武器ATK + 武器錬成ATK (Type 101) + 他装備ATK</code></li>
+              <li><strong>DEF (物理防御力)</strong>: <code>(VIT合計 × 2) + 防具DEF + 各防具錬成DEF (Type 102 × 各部位) + 他装備DEF</code></li>
+              <li><strong>MAT (魔法攻撃力)</strong>: <code>(INT合計 × 2) + 装備MAT合計 + 特殊錬成MAT</code></li>
+              <li><strong>MDF (魔法防御力)</strong>: <code>(INT合計 × 2) + VIT合計 + 装備MDF合計 + 特殊錬成MDF</code></li>
+              <li><strong>HP / SP</strong>: キャラ基本値 + レベル成長補正 + 装備HP/SP補正</li>
+              <li><strong>SPD / LUK</strong>: 基本値 + 装備補正（SPD上限やLUKクリティカル・回避率に直結）</li>
+              <li><strong>錬成仕様</strong>: 武器はATKのみ、防具（頭/背/首/腕/服/盾/靴/腰）はDEFのみが上昇。Lv10で武器+75/防具+55、Lv20で武器+214/防具+170。</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Tab 4: Database Stats -->
+        <div class="master-tab-pane" id="tabStats">
+          <table class="master-data-table">
+            <thead>
+              <tr><th>項目</th><th>件数・内容</th><th>データ種別</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>総登録装備数</td><td><strong>11,731点</strong></td><td>装備品カタログマスター</td></tr>
+              <tr><td>武器 (Hand)</td><td>1,960点</td><td>ItemType 1</td></tr>
+              <tr><td>盾 (Shield)</td><td>675点</td><td>ItemType 2</td></tr>
+              <tr><td>頭 (Head)</td><td>2,094点</td><td>ItemType 3</td></tr>
+              <tr><td>背中 (Back)</td><td>1,061点</td><td>ItemType 4</td></tr>
+              <tr><td>靴 (Boots)</td><td>1,053点</td><td>ItemType 5</td></tr>
+              <tr><td>手 (Arms)</td><td>1,098点</td><td>ItemType 6</td></tr>
+              <tr><td>首 (Neck)</td><td>1,029点</td><td>ItemType 8</td></tr>
+              <tr><td>服 (Clothes)</td><td>2,761点</td><td>ItemType 9</td></tr>
+              <tr><td>特殊能力定義</td><td>84種 (ペット捕獲率, EXP等)</td><td>公式アビリティ仕様マスター</td></tr>
+              <tr><td>アイテムアイコン</td><td>12,443枚 (公式アイコン対応)</td><td>公式アイコンアセット</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+
+
+    <!-- Special Core Select Modal (特殊コア選択モーダル) -->
+    <div class="modal-overlay" id="specialCoreModal" role="dialog" aria-modal="true" aria-label="特殊コア選択">
+      <div class="detail-modal" style="max-width: 880px; width: 95%; max-height: 92vh; display: flex; flex-direction: column;">
+        <button type="button" class="modal-close-btn" id="specialCoreCloseBtn" aria-label="閉じる">✕</button>
+        <div class="detail-modal-header" style="flex-shrink: 0;">
+          <div class="modal-item-name" id="coreModalTitle">💎 特殊コア選択</div>
+          <div class="modal-item-kana" id="coreModalSubtitle">対象装備の対応コアを選択・調整します</div>
+        </div>
+
+        <!-- 現在装備中の特殊コアバナー -->
+        <div class="core-current-banner" id="coreCurrentBanner" style="flex-shrink: 0;">
+          <span class="core-current-banner-label">現在装備中のコア:</span>
+          <span class="core-current-banner-badge" id="coreCurrentBannerBadge">なし (未付与)</span>
+        </div>
+
+        <!-- 検索・フィルターバー -->
+        <div class="core-filter-bar" style="flex-shrink: 0;">
+          <input type="text" id="coreSearchInput" placeholder="コア名・効果で検索 (例: 千剣, ATK, POW)" class="core-search-input">
+          <select id="coreGradeFilter" class="core-select-filter">
+            <option value="">全グレード</option>
+            <option value="Ⅰ">グレード Ⅰ</option>
+            <option value="Ⅱ">グレード Ⅱ</option>
+            <option value="Ⅲ">グレード Ⅲ</option>
+            <option value="Ⅳ">グレード Ⅳ</option>
+            <option value="Ⅴ">グレード Ⅴ</option>
+            <option value="Ⅵ">グレード Ⅵ</option>
+            <option value="Ⅶ">グレード Ⅶ</option>
+            <option value="Ⅷ">グレード Ⅷ</option>
+            <option value="Ⅸ">グレード Ⅸ</option>
+            <option value="Ⅹ">グレード Ⅹ</option>
+          </select>
+          <select id="coreCategoryFilter" class="core-select-filter">
+            <option value="">すべての種別</option>
+            <option value="specific">部位専用コア</option>
+            <option value="armor_all">防具全般コア</option>
+          </select>
+        </div>
+
+        <!-- コアリスト表示エリア (横スクロール対応・改行防止) -->
+        <div class="core-list-scroll-area" id="coreListContainer">
+          <table class="core-table" id="coreTable">
+            <thead>
+              <tr>
+                <th style="width: 44px; text-align: center;">選択</th>
+                <th style="width: 60px; text-align: center;">No.</th>
+                <th style="width: 55px; text-align: center;">ランク</th>
+                <th style="width: 220px;">特殊コア名称</th>
+                <th>付与効果</th>
+                <th style="width: 85px; text-align: center;">適性区分</th>
+              </tr>
+            </thead>
+            <tbody id="coreTableBody">
+              <!-- Populated dynamically -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 選択中コアの詳細＆ランダム値調整エリア -->
+        <div class="core-selected-detail-area" id="coreSelectedDetailArea" style="flex-shrink: 0;">
+          <!-- Populated dynamically: 選択コア情報 & スライダー/数値入力 -->
+        </div>
+
+        <!-- モーダルフッター -->
+        <div class="core-modal-footer" style="flex-shrink: 0;">
+          <button type="button" class="btn-core-remove" id="btnCoreRemove">● 特殊コアを外す (未付与)</button>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn-core-cancel" id="btnCoreCancel">キャンセル</button>
+            <button type="button" class="btn-core-apply" id="btnCoreApply">★ このコアを付与する</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mannequin (My-Set) Modal (装備マイセット登録・呼出) -->
+    <div class="modal-overlay" id="mannequinModal" role="dialog" aria-modal="true" aria-label="装備マイセット・マネキン">
+      <div class="detail-modal mannequin-modal-card">
+        <button type="button" class="modal-close-btn" id="mannequinCloseBtn" aria-label="閉じる">✕</button>
+        <div class="detail-modal-header">
+          <div class="modal-item-name">🪞 装備マイセット（マネキン）</div>
+          <div class="modal-item-kana">現在の装備構成・錬成Lv・特殊コアをマネキンとして保存・一括着替えできます</div>
+        </div>
+
+        <section id="boostMannequinPresets" class="boost-mannequin-presets" aria-labelledby="boostMannequinPresetsTitle" hidden>
+          <h3 id="boostMannequinPresetsTitle">リキッド別の初期マネキン</h3>
+          <p>探索した候補内の最高値です。公開計算機と装備シミュレーターに基づく参考値として、装備と使用順を読み込めます。</p>
+          <div id="boostMannequinPresetList" class="boost-mannequin-preset-list"></div>
+          <details class="boost-preset-scope"><summary>共通の探索条件</summary><div id="boostMannequinPresetScope"></div></details>
+        </section>
+
+        <h3 class="mannequin-user-heading">保存したマネキン</h3>
+
+        <div style="background: rgba(33, 44, 96, 0.05); border: 1px solid var(--win-border-tan); border-radius: 6px; padding: 8px 12px; margin-bottom: 12px; font-size: 0.78rem; color: var(--archive-muted); display: flex; justify-content: space-between; align-items: center;">
+          <span>※ ブラウザのローカルストレージに自動保存されます（最大5枠）。</span>
+          <button type="button" class="btn-mannequin-save" id="btnQuickSaveNextMannequin" style="padding: 4px 10px; font-size: 0.72rem;">＋ 現在の装備を空き枠に新規登録</button>
+        </div>
+
+        <!-- 5 Mannequin Slots -->
+        <div class="mannequin-list" id="mannequinListContainer">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Official Chocotto Salon Modal (チョコポショップ ヘアサロン / ビューティサロン) -->
+    <div class="modal-overlay" id="charmakeModal" role="dialog" aria-modal="true" aria-label="サロン（ヘア・メイク）">
+      <div class="salon-modal-window">
+        <!-- Title bar -->
+        <div class="salon-title-bar">
+          <span class="salon-title-text" id="salonTitleText">HairList</span>
+          <button type="button" class="salon-title-close-btn" id="charmakeCloseBtn" aria-label="閉じる">✕</button>
+        </div>
+
+        <!-- Window Inner Container -->
+        <div class="salon-inner-body">
+          <!-- Top Row: Main Tabs (髪型リスト / メイクリスト) -->
+          <div class="salon-top-bar">
+            <div class="salon-main-tabs">
+              <button type="button" class="salon-main-tab active" id="salonTabHair" data-main="hair">髪型リスト</button>
+              <button type="button" class="salon-main-tab" id="salonTabFace" data-main="face">メイクリスト</button>
+            </div>
+            <label class="salon-gender-option">性別
+              <select id="salonGender"><option value="♂">♂ 男性</option><option value="♀">♀ 女性</option></select>
+            </label>
+          </div>
+
+          <!-- Sub Header Row: Sub Tabs (通常 / 専用) -->
+          <div class="salon-sub-bar">
+            <div class="salon-sub-tabs">
+              <button type="button" class="salon-sub-tab active" id="salonSubTabNormal" data-sub="normal">通常</button>
+              <button type="button" class="salon-sub-tab" id="salonSubTabSpecial" data-sub="special">専用</button>
+            </div>
+          </div>
+
+          <!-- Main List Frame (下方向リスト表示 & 水色スクロールバー) -->
+          <div class="salon-list-frame">
+            <div class="salon-list-scroll-area" id="salonListContainer">
+              <!-- Populated dynamically via JS -->
+            </div>
+          </div>
+
+          <!-- Salon Bottom Bar (補助操作 & ステータス) -->
+          <div class="salon-bottom-bar">
+            <button type="button" class="btn-salon-reset" id="btnResetCharmake">初期状態にリセット</button>
+            <div class="salon-current-info" id="salonCurrentInfoText">現在のスタイル: ボーイズショートA (カラー 1)</div>
+            <button type="button" class="btn-salon-cancel" id="btnDoneCharmake">閉じる</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL: AVATAR PARTS STATS SETTING MODAL (アバター設定: 全22部位 実在ステータス選択)
+         ===================================================================== -->
+    <div class="modal-overlay" id="avatarSettingModal" role="dialog" aria-modal="true" aria-label="アバター設定">
+      <div class="avatar-setting-modal-card">
+        <!-- Modal Title Bar -->
+        <div class="chocotto-title-bar">
+          <span class="chocotto-title-text" id="avatarModalTitle">Avatar Setting (アバター設定)</span>
+          <span class="chocotto-title-close" id="avatarModalCloseBtn" title="閉じる">✕</span>
+        </div>
+
+        <div class="avatar-modal-body">
+          <div class="avatar-modal-desc-box">
+            <span class="desc-tag">実在品</span>
+            <span class="desc-text">公式告知で確認したアバターを、名前と補正で選べます。</span>
+          </div>
+          <p id="avatarCatalogVerification" class="avatar-catalog-note">公式告知で確認した実在品を収録しています。</p>
+          <p class="avatar-catalog-note">フェイス・モイトイは＋1／＋2も収録。他部位は単独の基本能力＋1／＋2のみ除外しています（ALL・複合は収録）。ワンピースはトップス・ボトムスと併用できません。</p>
+          <p id="avatarModalMigrationNotice" class="avatar-catalog-migration" role="status" hidden></p>
+          <div class="avatar-catalog-preset-controls">
+            <label for="avatarCatalogPreset">補正ごとの最大セット</label>
+            <select id="avatarCatalogPreset"><option value="">部位ごとに選択</option></select>
+            <p id="avatarCatalogPresetScope">登録した品の中で、対象のアバター補正合計が最大になるセットを一括選択します。キャラクター全体の最大値ではありません。</p>
+          </div>
+
+          <!-- 22 Parts Grid / List -->
+          <div class="avatar-parts-scroll-frame">
+            <div class="avatar-parts-grid-list" id="avatarPartsGridList">
+              <!-- JSで動的に22部位の選択行（部位名、セレクトボックス、選択バッジ）を生成 -->
+            </div>
+          </div>
+
+          <!-- Modal Footer: Summary & Actions -->
+          <div class="avatar-modal-footer">
+            <div class="avatar-modal-summary" id="avatarModalSummary">
+              <span class="sum-title">合計補正:</span>
+              <span class="sum-content" id="avatarModalSumText">未着用</span>
+            </div>
+            <div class="avatar-modal-actions">
+              <button type="button" class="btn-avatar-modal-clear" id="btnAvatarClearAll">すべて解除</button>
+              <button type="button" class="btn-avatar-modal-ok" id="btnAvatarDone">決定</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <dialog id="photoStudio" aria-labelledby="photoTitle">
+    <header class="photo-header">
+      <h2 id="photoTitle">マップで記念撮影</h2>
+      <button type="button" id="photoClose" aria-label="撮影を閉じる">閉じる</button>
+    </header>
+    <div class="photo-map-fields">
+      <label>マップを検索<input type="search" id="photoSearch" placeholder="地名・マップID"></label>
+      <label>撮影マップ<select id="photoMap"></select></label>
+    </div>
+    <p id="photoSearchNotice" class="photo-message" role="status"></p>
+    <div class="photo-bgm">
+      <audio id="photoBgmAudio" loop preload="none"></audio>
+      <button type="button" id="photoBgmToggle" aria-label="撮影BGM" aria-pressed="false" disabled>BGM オフ</button>
+      <label>音量<input type="range" id="photoBgmVolume" aria-label="撮影BGMの音量" min="0" max="1" step="0.01" value="0.5"></label>
+      <span id="photoBgmStatus" role="status"></span>
+    </div>
+    <div class="photo-view">
+      <canvas id="photoCanvas" width="1" height="1" tabindex="0" aria-label="撮影マップの移動" aria-describedby="photoHelp"></canvas>
+      <p id="photoStageStatus" role="status"></p>
+    </div>
+    <p class="photo-help" id="photoHelp">行きたい場所をクリック・タップすると歩きます。矢印キー・WASDでも移動できます。</p>
+    <div class="photo-actions">
+      <label>停止時のポーズ
+        <select id="photoPose"><option value="stand">立つ</option><option value="sit">座る</option><option value="attack">攻撃する</option></select>
+      </label>
+      <button type="button" id="photoSave" disabled>PNGで撮影</button>
+    </div>
+    <details id="photoLocation">
+      <summary>撮影地点を指定 <span id="photoPosition"></span></summary>
+      <div class="photo-location-body">
+        <div class="photo-overview" hidden>
+          <img id="photoOverviewMap" alt="クリックした地点に移動するマップ全体図" draggable="false">
+          <span aria-hidden="true"></span>
+        </div>
+        <form id="photoJump">
+          <label>X <input type="number" id="photoX" step="1" min="0" required></label>
+          <label>Y <input type="number" id="photoY" step="1" min="0" required></label>
+          <button type="submit" id="photoMove" disabled>この座標へ移動</button>
+        </form>
+      </div>
+    </details>
+    <p id="photoMessage" class="photo-message" role="status"></p>
+  </dialog>
+
+  <!-- Load Master Data and Application Script -->
+  <script src="data/avatar_parts_stats_data.js?v=20261106_avatar_catalog_v2"></script>
+  <script src="js/charmake_data.js?v=20261027_official_v6"></script>
+  <script src="js/set_effects_data.js?v=20261106_equipment_v1"></script>
+  <script src="js/special_cores_data.js?v=20261030_v1"></script>
+  <script src="js/photo_walk.js?v=20261122_shadow"></script>
+  <script src="js/photo_map_bgm.js?v=20261122"></script>
+  <script src="js/photo_studio.js?v=20261122_bgm"></script>
+  <script type="module" src="./simulator.js"></script>
+</body>
+</html>

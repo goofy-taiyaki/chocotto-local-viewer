@@ -18,11 +18,14 @@ jobs:
         run: |
           set -euo pipefail
           mkdir _pages
-          for name in index.html style.css app.js local-game-files.js blowfish.js map-preview.js gif-preview.js; do
+          while IFS= read -r name; do
+            [[ "$name" =~ ^((js|css|data)/)?[a-zA-Z0-9_.-]+\.(js|css|html)$ ]]
             source="public-pages/$name"
             test -f "$source" && test ! -L "$source" || exit 1
-            install -m 0644 "$source" "_pages/$name"
-          done
+            install -D -m 0644 "$source" "_pages/$name"
+          done < public-files.txt
+          test -s _pages/index.html
+          test -s _pages/equipment.html
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _pages

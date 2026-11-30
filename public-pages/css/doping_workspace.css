@@ -1,0 +1,70 @@
+/* Character-only workspace. Item and Pop-up selectors are deliberately absent. */
+.simulator-panel .doping-tab-divider { padding: 5px; align-self: center; }
+.simulator-panel #charTabsBar { flex-wrap: wrap; gap: 4px; }
+.simulator-panel #charTabsBar .choc-tab-btn { padding-inline: 8px; }
+.simulator-panel [hidden] { display: none !important; }
+.simulator-panel .doping-box { border: 1px solid var(--win-border-tan); background: var(--win-bg-light); border-radius: 7px; padding: 10px; }
+.simulator-panel .doping-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.simulator-panel .doping-heading h3, .simulator-panel .doping-box h3 { margin: 0 0 6px; font-size: 1rem; color: var(--win-navy); }
+.simulator-panel .doping-heading p { margin: 3px 0; font-size: .75rem; }
+.simulator-panel .doping-toggle { display:flex; gap:5px; }
+.simulator-panel .doping-toggle button[aria-pressed="true"] { color: #fff; background: var(--win-btn-blue); }
+.simulator-panel .doping-box button, .simulator-panel .doping-heading button, .simulator-panel .doping-footer button { padding: 7px 10px; border: 1px solid var(--win-border-tan); border-radius: 6px; background: var(--win-bg-light); color: var(--win-navy); font: inherit; font-size: .8rem; cursor:pointer; }
+.simulator-panel .doping-box button:disabled, .simulator-panel .doping-footer button:disabled { opacity:.45; cursor:not-allowed; }
+.simulator-panel .doping-toggle button[aria-pressed="true"], .simulator-panel .doping-footer .doping-primary { background: var(--win-btn-blue); color:#fff; }
+.simulator-panel .doping-effects { grid-column: 1 / -1; display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap:10px; }
+.simulator-panel .doping-effects > h3, .simulator-panel .doping-effects > .doping-wide { grid-column:1/-1; }
+.simulator-panel .doping-effects fieldset { border:1px solid var(--win-border-tan); padding:7px; border-radius:5px; min-width:0; }
+.simulator-panel .doping-effects legend { font-size:.8rem; font-weight:800; }
+.simulator-panel .doping-check { display:flex; align-items:center; gap:7px; font-size:.8rem; padding:4px 0; }
+.simulator-panel .doping-check input { width:17px; height:17px; accent-color:var(--win-btn-blue); flex-shrink:0; }
+.simulator-panel .doping-box select { min-width:0; max-width:100%; padding:5px; background:var(--win-bg-light); color:var(--win-text-dark); border:1px solid var(--win-border-tan); border-radius:4px; font:inherit; font-size:.8rem; }
+.simulator-panel .doping-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:5px 0; }
+.simulator-panel .doping-row select { flex:1; }
+.simulator-panel .doping-row input[type="number"] { width:6em; max-width:100%; }
+.simulator-panel .doping-effects legend .doping-icon { width:22px; height:22px; vertical-align:middle; margin-inline-end:5px; }
+.simulator-panel .doping-icon { width:32px; height:32px; object-fit:contain; image-rendering:pixelated; }
+.simulator-panel .doping-wing { border-left:3px solid var(--win-btn-blue); padding:7px; }
+.simulator-panel .doping-help { font-size:.73rem; color:var(--win-text-gray); line-height:1.55; margin:5px 0; }
+.simulator-panel .doping-pet { margin:10px 0; }
+.simulator-panel .doping-pet { grid-column:1/-1; }
+.simulator-panel .doping-pet-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:8px; }
+.simulator-panel .doping-pet-cards fieldset { min-width:0; border:1px solid var(--win-border-tan); border-radius:5px; padding:6px; }
+.simulator-panel .doping-pet-cards legend { font-size:.75rem; font-weight:800; }
+.simulator-panel :is(#slateCompositionNotice,#slateAppliedSummary) { display:none !important; }
+.simulator-panel .doping-pet summary { cursor:pointer; font-size:.8rem; font-weight:800; }
+.simulator-panel .doping-pet-list { max-height:240px; overflow:auto; }
+.simulator-panel .doping-pet-list > .doping-row { display:grid; grid-template-columns:auto minmax(0,1fr) 32px; gap:4px; }
+.simulator-panel .doping-pet-list > .doping-row .doping-help { grid-column:2/-1; margin:0; }
+.simulator-panel .doping-pet-list select { width:100%; }
+.simulator-panel .doping-error { border:1px solid #b53a4a; background:#fff0ee; color:#9b2236; border-radius:5px; padding:8px; font-size:.8rem; }
+.simulator-panel .doping-footer { margin-top:10px; }
+.simulator-panel .doping-increases { display:flex; flex-wrap:wrap; align-items:center; gap:7px; }
+.simulator-panel .doping-increases span { background:var(--win-bg-light); border:1px solid var(--win-border-tan); padding:5px 8px; border-radius:4px; font-size:.8rem; }
+.simulator-panel .doping-status-checks { display:flex; flex-wrap:wrap; gap:8px 16px; }
+.simulator-panel .doping-status-checks .doping-check { border:1px solid var(--win-border-tan); border-radius:5px; padding:6px 8px; }
+.simulator-panel .doping-status-checks strong { color:var(--win-stat-blue); }
+.simulator-panel .doping-footer details { font-size:.75rem; margin:8px 0; }
+.simulator-panel .doping-footer ol { max-height:210px; overflow:auto; padding-left:22px; }
+.simulator-panel.doping-active .furiwake-btn-wrapper, .simulator-panel.doping-active #boostPlanner, .simulator-panel.doping-active #boostTotalsNotice { display:none !important; }
+.simulator-panel.doping-active { container-type:inline-size; }
+.simulator-panel.doping-active .chocotto-window-body { gap:6px; }
+.simulator-panel.doping-active .doping-heading { margin:0; }
+.simulator-panel.doping-active .doping-heading > div { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.simulator-panel.doping-active .doping-heading h3 { margin:0; }
+.simulator-panel.doping-active .doping-footer { margin-top:0; }
+.simulator-panel.doping-active .choc-bottom-stats-board { padding:5px; gap:4px; }
+@container (min-width: 840px) {
+  .simulator-panel.doping-active .chocotto-mid-section { grid-template-columns:minmax(310px,1.25fr) minmax(175px,.7fr) minmax(280px,1fr); align-items:start; }
+  .simulator-panel.doping-active .doping-effects { grid-column:3; grid-row:1/span 2; display:flex; flex-direction:column; gap:5px; padding:8px; }
+  .simulator-panel.doping-active .doping-pet { grid-column:1/span 2; grid-row:2; margin:0; padding:8px; }
+  .simulator-panel.doping-active .doping-effects fieldset { padding:4px 7px; }
+}
+@media(min-width:1600px) {
+  .equipment-page.has-doping-workspace .page-wrapper { max-width:2160px; }
+  .equipment-page.has-doping-workspace .main-layout { grid-template-columns:clamp(300px,20.6vw,394px) clamp(260px,17.5vw,335px) minmax(0,1fr); }
+}
+@media(max-width:600px) {
+  .simulator-panel .doping-effects { grid-template-columns:minmax(0,1fr); }
+  .simulator-panel #charTabsBar .choc-tab-btn { padding:7px; font-size:.75rem; }
+}

@@ -17,6 +17,7 @@ h1, h2, p { margin: 0; }
 h1 { font-size: clamp(2rem, 6vw, 3.75rem); line-height: 1.13; letter-spacing: -.04em; }
 h2 { font-size: 1.13rem; line-height: 1.35; }
 .intro p { margin-top: 17px; max-width: 660px; color: var(--muted); }
+.simulator-link { display: inline-block; margin-top: 12px; color: var(--accent); font-weight: 700; text-underline-offset: 4px; }
 .sources, .panel { background: var(--surface); border: 1px solid var(--edge); border-radius: 16px; }
 .sources { display: grid; grid-template-columns: 1fr 1fr; }
 .source { padding: 20px 23px 12px; }
