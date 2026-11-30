@@ -53,6 +53,9 @@
 #photoStudio #photoBgmVolume { width: 80px; padding: 0; accent-color: var(--archive-accent); }
 #photoBgmToggle[aria-pressed="true"] { border-color: var(--archive-accent); }
 #photoBgmStatus { color: var(--archive-muted); }
+.photo-music-options[hidden] { display: none; }
+.photo-music-options label { max-width: 100%; }
+.photo-music-options :is(select, input) { max-width: 100%; margin-inline-start: 6px; }
 .photo-view {
   position: relative;
   display: grid;

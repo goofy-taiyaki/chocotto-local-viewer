@@ -3,7 +3,7 @@ import { bindRememberedGameFolder } from './remembered-game-folder.js?v=d3098266
 import { releaseAvatarFrames, renderAvatarFrames } from './avatar-renderer.js';
 import { installSimulatorAssets } from './simulator-assets.js';
 import { loadSimulatorData } from './simulator-data.js';
-import { installSimulatorStudio } from './simulator-studio.js';
+import { installSimulatorStudio } from './simulator-studio.js?v=1d174527986a';
 
 const picker = document.getElementById('simulator-game');
 const clear = document.getElementById('simulator-clear');
@@ -26,9 +26,6 @@ installSimulatorStudio({
   loadFrames(appearance, motion, facing, signal) {
     if (!game) throw new Error('ゲームフォルダを選んでください。');
     return renderAvatarFrames(game, appearance, { motion, facing, signal });
-  },
-  getMusicFile(filename) {
-    return game?.get('sound/music/' + filename) || null;
   },
 });
 

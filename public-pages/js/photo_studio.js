@@ -35,7 +35,7 @@
     return image;
   }
 
-  function bindMapMusic(audio, toggle, volume, status, getMusicFile) {
+  function bindMapMusic(audio, toggle, volume, status, getMusicFile, getMusicTitle) {
     let track = null;
     let enabled = true;
     let failure = '';
@@ -47,7 +47,9 @@
       toggle.disabled = !track;
       toggle.setAttribute('aria-pressed', String(on));
       toggle.textContent = failure ? 'BGMを再生' : on ? 'BGM オン' : 'BGM オフ';
-      const label = track?.title || track?.filename.replace(/^rpg_ga_bgm/i, 'BGM ').replace(/\.[^.]+$/, '');
+      const label = track && (getMusicTitle
+        ? getMusicTitle(track.filename) || track.filename
+        : track.filename.replace(/^rpg_ga_bgm/i, 'BGM ').replace(/\.[^.]+$/, ''));
       status.textContent = [label, failure || note].filter(Boolean).join(' · ');
     }
 
@@ -61,7 +63,7 @@
           const file = getMusicFile(track.filename);
           releaseSource();
           if (!file) {
-            failure = 'ゲームフォルダに音源が見つかりません';
+            failure = '音源が見つかりません。BGMフォルダを追加してください';
             render();
             return;
           }
@@ -76,7 +78,7 @@
         await audio.play();
       } catch (error) {
         if (version !== request) return;
-        failure = error.name === 'NotAllowedError' ? '再生ボタンで開始できます' : '音源を再生できません';
+        failure = error.name === 'NotAllowedError' ? '「BGMを再生」を押して開始してください' : '音源を再生できません';
         render();
       }
     }
@@ -119,9 +121,9 @@
     });
 
     return {
-      select(map) {
+      select(map, filename) {
         const catalog = window.ChocPhotoMapBgm;
-        const next = map && catalog?.get(map.id);
+        const next = filename ? {filename} : map && catalog?.get(map.id);
         if (next && next.filename === track?.filename) {
           if (enabled && failure) play();
           return;
@@ -149,9 +151,37 @@
     const overview = byId('photoOverviewMap');
     const stageStatus = byId('photoStageStatus');
     const message = byId('photoMessage');
-    const { readMap = loadMap, readFrames = loadFrames, getMusicFile, onSourceChange, previewOnly = false } = options;
+    const { readMap = loadMap, readFrames = loadFrames, getMusicFiles, getMusicTitle, onSourceChange, previewOnly = false } = options;
+    const trackSelect = getMusicFiles && byId('photoMusicTrack');
+    const musicFolder = getMusicFiles && byId('photoMusicFolder');
+    const filesByName = new Map();
+    const getMusicFile = getMusicFiles && (name => filesByName.get(name.toLowerCase()));
     const music = bindMapMusic(byId('photoBgmAudio'), byId('photoBgmToggle'), byId('photoBgmVolume'),
-      byId('photoBgmStatus'), getMusicFile);
+      byId('photoBgmStatus'), getMusicFile, getMusicTitle);
+    if (trackSelect) {
+      byId('photoMusicOptions').hidden = false;
+      trackSelect.addEventListener('change', () => music.select(session?.map, trackSelect.value));
+      musicFolder.addEventListener('change', () => {
+        const files = Array.from(musicFolder.files);
+        musicFolder.value = '';
+        if (!files.length) return;
+        listMusic(files);
+        music.stop();
+        music.select(session?.map, trackSelect.value);
+      });
+    }
+
+    function listMusic(files = []) {
+      const selected = trackSelect.value;
+      for (const file of files) {
+        if (/\.(ogg|m4a)$/i.test(file.name)) filesByName.set(file.name.toLowerCase(), file);
+      }
+      const ordered = [...filesByName.values()].sort((a, b) =>
+        a.name.localeCompare(b.name, 'ja', {numeric: true}));
+      trackSelect.replaceChildren(new Option('マップ連動', ''), ...ordered.map(file =>
+        new Option(getMusicTitle?.(file.name) || file.name, file.name.toLowerCase())));
+      trackSelect.value = filesByName.has(selected) ? selected : '';
+    }
     const preview = previewOnly ? document.createElement('div') : null;
     if (preview) {
       preview.id = 'photoCapturePreview';
@@ -228,7 +258,7 @@
       current.walk.setScene(null);
       resetMap(current);
       current.mapController = new AbortController();
-      music.select(map);
+      music.select(map, trackSelect?.value);
       clearPreview();
       byId('photoPosition').textContent = '';
       xInput.value = yInput.value = '';
@@ -253,7 +283,7 @@
       } catch (error) {
         if (session !== current || current.revision !== revision) return;
         current.mapError = previewOnly ? error.message : 'このマップの原寸画像を読み込めません。別のマップを選んでください。';
-        music.stop();
+        if (!getMusicFiles) music.stop();
       }
       updateControls();
     }
@@ -267,6 +297,7 @@
       byId('photoLocation').open = false;
       pose.value = 'stand';
       message.textContent = '';
+      if (trackSelect) listMusic(getMusicFiles());
       const current = {
         walk: new window.PhotoWalk(canvas, showPosition), controller: new AbortController(),
         mapReady: false, outfitReady: false, saving: false, revision: 0, frames: [],
@@ -305,6 +336,11 @@
 
     function stop() {
       music.stop();
+      if (trackSelect) {
+        filesByName.clear();
+        musicFolder.value = '';
+        listMusic();
+      }
       picker.close();
       session?.controller.abort();
       session?.walk.destroy();

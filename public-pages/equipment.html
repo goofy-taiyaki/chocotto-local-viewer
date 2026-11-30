@@ -18,7 +18,7 @@
   <link rel="stylesheet" href="css/chocotto-official.css">
   <link rel="stylesheet" href="css/archive-theme.css?v=38bf744823b1">
   <link rel="stylesheet" href="css/archive-equipment.css?v=20261122_coord">
-  <link rel="stylesheet" href="css/photo_studio.css?v=20261122_bgm">
+  <link rel="stylesheet" href="css/photo_studio.css?v=cb4aa8205c04">
   <script src="js/archive-shell.js?v=38d75ae3a05e"></script>
   <script src="js/slate_catalog_data.js" defer></script>
   <script src="js/slate_catalog.js" defer></script>
@@ -1161,6 +1161,10 @@
       <label>音量<input type="range" id="photoBgmVolume" aria-label="撮影BGMの音量" min="0" max="1" step="0.01" value="0.5"></label>
       <span id="photoBgmStatus" role="status"></span>
     </div>
+    <div class="photo-bgm photo-music-options" id="photoMusicOptions" hidden>
+      <label>撮影BGMの選曲<select id="photoMusicTrack"><option value="">マップ連動</option></select></label>
+      <label>BGMフォルダを追加<input type="file" id="photoMusicFolder" webkitdirectory></label>
+    </div>
     <div class="photo-view">
       <canvas id="photoCanvas" width="1" height="1" tabindex="0" aria-label="撮影マップの移動" aria-describedby="photoHelp"></canvas>
       <p id="photoStageStatus" role="status"></p>
@@ -1196,7 +1200,7 @@
   <script src="js/special_cores_data.js?v=20261030_v1"></script>
   <script src="js/photo_walk.js?v=20261122_shadow"></script>
   <script src="js/photo_map_bgm.js?v=20261122"></script>
-  <script src="js/photo_studio.js?v=20261122_bgm"></script>
-  <script type="module" src="./simulator.js?v=0518e36dd1de"></script>
+  <script src="js/photo_studio.js?v=1f4bdcff58d1"></script>
+  <script type="module" src="./simulator.js?v=c734d69e325d"></script>
 </body>
 </html>

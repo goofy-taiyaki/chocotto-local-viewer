@@ -1,5 +1,6 @@
 import { listMaps, renderMap } from './map-preview.js';
 import { mapNames } from './simulator-map-labels.js';
+import musicTitles from './music-titles.js';
 
 // The original simulator's verified starting positions for featured maps.
 const featured = new Map([
@@ -140,7 +141,7 @@ function createPicker(readCatalog, select, search, notice, allowNone, changeMap)
   };
 }
 
-export function installSimulatorStudio({ getGame, subscribeGameChange, loadFrames, getMusicFile }) {
+export function installSimulatorStudio({ getGame, subscribeGameChange, loadFrames }) {
   const catalogByGame = new WeakMap();
   const sharedStudio = window.PhotoStudio;
   const photoOverview = document.getElementById('photoOverviewMap');
@@ -234,7 +235,13 @@ export function installSimulatorStudio({ getGame, subscribeGameChange, loadFrame
   });
   window.PhotoStudio = Object.freeze({
     bind: outfit => sharedStudio.bind(outfit, {
-      readMap, readFrames: loadFrames, getMusicFile, onSourceChange: subscribeGameChange, previewOnly: true,
+      readMap,
+      readFrames: loadFrames,
+      getMusicFiles: () => (getGame()?.files || []).filter(file =>
+        /(?:^|\/)sound\/music\//i.test(file.webkitRelativePath)),
+      getMusicTitle: filename => musicTitles[filename.toLowerCase()],
+      onSourceChange: subscribeGameChange,
+      previewOnly: true,
     }),
   });
 }
