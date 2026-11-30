@@ -121,7 +121,7 @@ document.addEventListener('click', event => {
 function loadApplication() {
   return new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = './js/equipment_app.js';
+    script.src = './js/equipment_app.js?v=20c045a95ab1';
     script.onload = resolve;
     script.onerror = () => reject(new Error('シミュレーターを読み込めませんでした。'));
     document.head.append(script);

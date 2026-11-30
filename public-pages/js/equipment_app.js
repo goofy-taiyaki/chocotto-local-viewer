@@ -10,13 +10,13 @@
   // Slot mappings: key in state.currentEquip -> slot DOM element & item type
   const SLOTS = {
     weapon:  { type: 1, name: 'Arms (武器)',  emptyIcon: 'Equip_Arms.png',   tag: 'Arms',   reinforceType: 101 },
-    head:    { type: 3, name: 'Head (頭)',   emptyIcon: 'Equip_Head.png',   tag: 'Head',   reinforceType: 102 },
-    back:    { type: 4, name: 'Back (背中)', emptyIcon: 'Equip_Back.png',   tag: 'Back',   reinforceType: 102 },
-    neck:    { type: 8, name: 'Neck (首)',   emptyIcon: 'Equip_Neck.png',   tag: 'Neck',   reinforceType: 102 },
-    arms:    { type: 6, name: 'Hand (手)',   emptyIcon: 'Equip_Hand.png',   tag: 'Hand',   reinforceType: 102 },
+    head:    { type: 3, name: 'Head (頭)',   emptyIcon: 'Equip_Head.png',   tag: 'Head',   reinforceType: 103 },
+    back:    { type: 4, name: 'Back (背中)', emptyIcon: 'Equip_Back.png',   tag: 'Back',   reinforceType: 103 },
+    neck:    { type: 8, name: 'Neck (首)',   emptyIcon: 'Equip_Neck.png',   tag: 'Neck',   reinforceType: 103 },
+    arms:    { type: 6, name: 'Hand (手)',   emptyIcon: 'Equip_Hand.png',   tag: 'Hand',   reinforceType: 103 },
     shield:  { type: 2, name: 'Shield (盾)', emptyIcon: 'Equip_Shield.png', tag: 'Shield', reinforceType: 102 },
-    clothes: { type: 9, name: 'Clothes (服)',emptyIcon: 'Equip_Clothes.png',tag: 'Clothes',reinforceType: 102 },
-    boots:   { type: 5, name: 'Boots (靴)',  emptyIcon: 'Equip_Boots.png',  tag: 'Boots',  reinforceType: 102 },
+    clothes: { type: 9, name: 'Clothes (服)',emptyIcon: 'Equip_Clothes.png',tag: 'Clothes',reinforceType: 103 },
+    boots:   { type: 5, name: 'Boots (靴)',  emptyIcon: 'Equip_Boots.png',  tag: 'Boots',  reinforceType: 103 },
   };
 
   // ItemList sprite identifiers without a corresponding image_avatar.pak entry, 2026-11-22 JST.
@@ -268,13 +268,12 @@
         return lvMap[String(level)];
       }
     }
-    if (typeId === 101) {
-      if (level <= 10) return [0, 3, 7, 12, 18, 25, 33, 42, 52, 63, 75][level] || 0;
-      return 75 + (level - 10) * 14;
-    } else {
-      if (level <= 10) return [0, 1, 3, 6, 10, 15, 21, 28, 36, 45, 55][level] || 0;
-      return 55 + (level - 10) * 11.5;
-    }
+    const fallback = {
+      101: [0, 3, 7, 12, 18, 25, 33, 42, 52, 63, 75, 88, 101, 114, 127, 141, 155, 169, 184, 199, 214],
+      102: [0, 1, 3, 6, 10, 15, 21, 28, 36, 45, 55, 66, 77, 88, 99, 110, 122, 134, 146, 158, 170],
+      103: [0, 1, 2, 3, 5, 7, 9, 11, 13, 16, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70],
+    };
+    return fallback[typeId]?.[level] ?? 0;
   }
 
   // =========================================================================
@@ -1321,7 +1320,7 @@
       const val = getReinforceValue(slotMeta.reinforceType, lv);
       const isCur = lv === curLv;
       const label = lv === 0 ? '0' : `${lv}`;
-      const title = lv === 0 ? '錬成なし' : `Lv${lv} (+${val} ${isWeapon ? 'ATK' : 'DEF'})`;
+      const title = lv === 0 ? '錬成なし' : `Lv${lv} (+${val} ${isWeapon ? 'ATK/MAT' : 'DEF/MDF'})`;
       gridHtml += `
         <button type="button" class="reinforce-opt-btn ${isCur ? 'current' : ''}" data-lv="${lv}" title="${title}">
           ${label}
@@ -2410,37 +2409,23 @@
     const master = window.CHOC_JOB_REINFORCE_DATA;
     if (!master || !master.reinforce) return;
 
-    const tblWeapon = document.getElementById('tblReinforceWeapon');
-    if (tblWeapon && master.reinforce['101']) {
-      const rows = master.reinforce['101'].rows || [];
-      tblWeapon.innerHTML = `
+    for (const [id, type, stats] of [
+      ['tblReinforceWeapon', 101, 'ATK/MAT'],
+      ['tblReinforceShield', 102, 'DEF/MDF'],
+      ['tblReinforceArmor', 103, 'DEF/MDF'],
+    ]) {
+      const table = document.getElementById(id);
+      const rows = master.reinforce[type]?.rows;
+      if (!table || !rows) continue;
+      table.innerHTML = `
         <thead>
-          <tr><th>錬成Lv</th><th>上昇値 (ATK)</th><th>成功確率</th></tr>
+          <tr><th>錬成Lv</th><th>上昇値 (${stats})</th><th>成功確率</th></tr>
         </thead>
         <tbody>
           ${rows.map(r => `
             <tr>
               <td><strong>Lv ${r.level}</strong></td>
               <td style="color: #ea580c; font-weight: 800;">+${r.value}</td>
-              <td>${(r.rate_permille / 10).toFixed(1)}%</td>
-            </tr>
-          `).join('')}
-        </tbody>
-      `;
-    }
-
-    const tblArmor = document.getElementById('tblReinforceArmor');
-    if (tblArmor && master.reinforce['102']) {
-      const rows = master.reinforce['102'].rows || [];
-      tblArmor.innerHTML = `
-        <thead>
-          <tr><th>錬成Lv</th><th>上昇値 (DEF)</th><th>成功確率</th></tr>
-        </thead>
-        <tbody>
-          ${rows.map(r => `
-            <tr>
-              <td><strong>Lv ${r.level}</strong></td>
-              <td style="color: #0284c7; font-weight: 800;">+${r.value}</td>
               <td>${(r.rate_permille / 10).toFixed(1)}%</td>
             </tr>
           `).join('')}
@@ -2712,7 +2697,7 @@
       }
     }
     const isWeapon = currentSlotKey === 'weapon';
-    const rfType = isWeapon ? 101 : 102;
+    const rfType = SLOTS[currentSlotKey]?.reinforceType;
 
     // 8-cell status matrix (2 columns x 4 rows)
     const statsList = [];
@@ -2759,7 +2744,7 @@
     for (let lv = 0; lv <= 20; lv++) {
       const inc = getReinforceValue(rfType, lv);
       const isSel = lv === curRf ? 'selected' : '';
-      const bonusStr = lv === 0 ? '錬成なし' : `+${inc} ${isWeapon ? 'ATK' : 'DEF'}`;
+      const bonusStr = lv === 0 ? '錬成なし' : `+${inc} ${isWeapon ? 'ATK/MAT' : 'DEF/MDF'}`;
       rfOptionsHtml += `<option value="${lv}" ${isSel}>Lv ${lv} (${bonusStr})</option>`;
     }
 
@@ -3727,8 +3712,8 @@
         totalLuk += contribution('luk');
         equipAtk += contribution('atk', slot === 'weapon' ? rf : 0);
         equipDef += contribution('def', slot !== 'weapon' ? rf : 0);
-        equipMat += contribution('mat');
-        equipMdf += contribution('mdf');
+        equipMat += contribution('mat', slot === 'weapon' ? rf : 0);
+        equipMdf += contribution('mdf', slot !== 'weapon' ? rf : 0);
         equipHp += contribution('hp');
         equipMp += contribution('mp');
       });
@@ -3940,7 +3925,7 @@
     const rfWeaponAtk = simState.currentEquip.weapon ? getReinforceValue(101, simState.reinforce.weapon || 0) : 0;
     let rfArmorDef = 0;
     ['head', 'back', 'neck', 'arms', 'clothes', 'shield', 'boots'].forEach(s => {
-      if (simState.currentEquip[s]) rfArmorDef += getReinforceValue(102, simState.reinforce[s] || 0);
+      if (simState.currentEquip[s]) rfArmorDef += getReinforceValue(SLOTS[s].reinforceType, simState.reinforce[s] || 0);
     });
 
     // 5. Existing simulator combat estimates (not a verified original game formula)
@@ -3949,9 +3934,9 @@
     // DEF = (VIT合計 * 2) + 防具基本DEF + 各部位防具錬成DEF + 他装備DEF
     let finalDef = ((charVit + totalVit) * 2) + equipDef + rfArmorDef + (simState.charLevel * 2);
     // MAT = (INT合計 * 2) + 装備MAT
-    let finalMat = ((charInt + totalInt) * 2) + equipMat;
+    let finalMat = ((charInt + totalInt) * 2) + equipMat + rfWeaponAtk;
     // MDF = (INT合計 * 2) + (VIT合計) + 装備MDF
-    let finalMdf = ((charInt + totalInt) * 2) + (charVit + totalVit) + equipMdf;
+    let finalMdf = ((charInt + totalInt) * 2) + (charVit + totalVit) + equipMdf + rfArmorDef;
 
     // HP = 基本HP + (VIT合計 * 30) + 装備HP + (Lv * 120)
     let finalHp = 500 + ((charVit + totalVit) * 30) + equipHp + (simState.charLevel * 120);

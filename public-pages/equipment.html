@@ -875,16 +875,20 @@
           </p>
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
             <div>
-              <h4 style="font-size: 0.82rem; color: #ea580c; margin-bottom: 4px;">🗡️ 武器錬成 (Type 101: ATK上昇)</h4>
+              <h4 style="font-size: 0.82rem; color: #ea580c; margin-bottom: 4px;">🗡️ 武器錬成 (Type 101: ATK/MAT上昇)</h4>
               <table class="master-data-table" id="tblReinforceWeapon">
                 <!-- Populated dynamically -->
               </table>
             </div>
             <div>
-              <h4 style="font-size: 0.82rem; color: #0284c7; margin-bottom: 4px;">🛡️ 防具錬成 (Type 102: DEF上昇)</h4>
-              <table class="master-data-table" id="tblReinforceArmor">
+              <h4 style="font-size: 0.82rem; color: #0284c7; margin-bottom: 4px;">🛡️ 盾錬成 (Type 102: DEF/MDF上昇)</h4>
+              <table class="master-data-table" id="tblReinforceShield">
                 <!-- Populated dynamically -->
               </table>
+            </div>
+            <div>
+              <h4>その他の防具錬成 (Type 103: DEF/MDF上昇)</h4>
+              <table class="master-data-table" id="tblReinforceArmor"></table>
             </div>
           </div>
         </div>
@@ -906,12 +910,12 @@
             <ul style="padding-left: 20px; font-size: 0.8rem; line-height: 1.8;">
               <li><strong>ステータス表示形式</strong>: <code>{基本値} + {装備補正}</code>（左が初期値＋ふりわけ、右が装備合計）</li>
               <li><strong>ATK (物理攻撃力)</strong>: <code>(POW合計 × 2) + 武器ATK + 武器錬成ATK (Type 101) + 他装備ATK</code></li>
-              <li><strong>DEF (物理防御力)</strong>: <code>(VIT合計 × 2) + 防具DEF + 各防具錬成DEF (Type 102 × 各部位) + 他装備DEF</code></li>
-              <li><strong>MAT (魔法攻撃力)</strong>: <code>(INT合計 × 2) + 装備MAT合計 + 特殊錬成MAT</code></li>
-              <li><strong>MDF (魔法防御力)</strong>: <code>(INT合計 × 2) + VIT合計 + 装備MDF合計 + 特殊錬成MDF</code></li>
+              <li><strong>DEF (物理防御力)</strong>: <code>(VIT合計 × 2) + 防具DEF + 各防具錬成DEF (盾 Type 102・その他 Type 103) + 他装備DEF</code></li>
+              <li><strong>MAT (魔法攻撃力)</strong>: <code>(INT合計 × 2) + 装備MAT合計 + 武器錬成MAT</code></li>
+              <li><strong>MDF (魔法防御力)</strong>: <code>(INT合計 × 2) + VIT合計 + 装備MDF合計 + 防具錬成MDF</code></li>
               <li><strong>HP / SP</strong>: キャラ基本値 + レベル成長補正 + 装備HP/SP補正</li>
               <li><strong>SPD / LUK</strong>: 基本値 + 装備補正（SPD上限やLUKクリティカル・回避率に直結）</li>
-              <li><strong>錬成仕様</strong>: 武器はATKのみ、防具（頭/背/首/腕/服/盾/靴/腰）はDEFのみが上昇。Lv10で武器+75/防具+55、Lv20で武器+214/防具+170。</li>
+              <li><strong>錬成仕様</strong>: 武器はATK/MAT、盾とその他防具はDEF/MDFが上昇。+10は武器+75・盾+55・その他防具+20、+20は武器+214・盾+170・その他防具+70。</li>
             </ul>
           </div>
         </div>
@@ -1193,6 +1197,6 @@
   <script src="js/photo_walk.js?v=20261122_shadow"></script>
   <script src="js/photo_map_bgm.js?v=20261122"></script>
   <script src="js/photo_studio.js?v=20261122_bgm"></script>
-  <script type="module" src="./simulator.js?v=f1b1a35b3778"></script>
+  <script type="module" src="./simulator.js?v=0518e36dd1de"></script>
 </body>
 </html>
