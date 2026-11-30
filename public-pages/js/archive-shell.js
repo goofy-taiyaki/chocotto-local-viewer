@@ -4,14 +4,16 @@
   const THEME_KEY = 'chocotto.archive.theme.v1';
   const RECENT_KEY = 'chocotto.archive.recent.v1';
   const root = document.documentElement;
+  const publicSite = root.hasAttribute('data-public-site');
+  const homeHref = publicSite ? './' : 'index.html';
   const pages = [
-    { file: 'index.html', label: 'ホーム', icon: 'home' },
-    { file: 'equipment.html', label: '装備', icon: 'equipment' },
+    { file: 'index.html', href: homeHref, label: publicSite ? 'トップ' : 'ホーム', icon: 'home' },
+    { file: 'equipment.html', label: publicSite ? 'キャラクターシミュレーター' : '装備', icon: 'equipment' },
     { file: 'monsters.html', label: 'モンスター', icon: 'monsters' },
     { file: 'jobs.html', label: '職業・スキル', icon: 'jobs' },
     { file: 'special_cores.html', label: '特殊コア', icon: 'cores' },
     { file: 'bgm.html', label: 'サウンド', icon: 'sound' }
-  ].filter(page => !root.hasAttribute('data-public-simulator') ||
+  ].filter(page => !publicSite ||
     page.file === 'index.html' || page.file === 'equipment.html');
   const icons = {
     home: '<path d="m3 10 9-7 9 7v11h-6v-7H9v7H3Z"/>',
@@ -22,13 +24,15 @@
     sound: '<path d="M9 18V5l12-2v13 M9 8l12-2"/><ellipse cx="6" cy="18" rx="3" ry="3"/><ellipse cx="18" cy="16" rx="3" ry="3"/>'
   };
   const menuImages = { equipment: 'menu-equipment', monsters: 'menu-monsters', jobs: 'menu-skills', cores: 'menu-cores' };
-  const icon = name => menuImages[name]
+  const icon = name => !publicSite && menuImages[name]
     ? '<img class="archive-nav-icon archive-pixel" data-local-asset="assets/images/ui/game/' + menuImages[name] + '.png" alt="" width="19" height="19">'
     : '<svg class="archive-nav-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + icons[name] + '</svg>';
-  let savedTheme;
-  try { savedTheme = localStorage.getItem(THEME_KEY); } catch (_) { /* Storage may be disabled. */ }
-  const normalTheme = value => value === 'chocotto' ? 'chocotto' : 'dark';
-  root.dataset.theme = normalTheme(savedTheme);
+  const defaultTheme = publicSite ? 'chocotto' : 'dark';
+  const normalTheme = value => value === 'chocotto' || value === 'dark' ? value : defaultTheme;
+  function readTheme() {
+    try { return localStorage.getItem(THEME_KEY); } catch (_) { return null; }
+  }
+  root.dataset.theme = normalTheme(readTheme());
   function setTheme(value, persist = true) {
     const theme = normalTheme(value);
     root.dataset.theme = theme;
@@ -40,6 +44,7 @@
   }
   window.ArchiveTheme = Object.freeze({ set: setTheme, get: () => root.dataset.theme, key: THEME_KEY });
   window.addEventListener('storage', event => { if (event.key === THEME_KEY) setTheme(event.newValue, false); });
+  window.addEventListener('pageshow', event => { if (publicSite && event.persisted) setTheme(readTheme(), false); });
 
   function getRecent() {
     try {
@@ -79,9 +84,9 @@
     const file = location.pathname.split('/').pop() || 'index.html';
     document.querySelectorAll('.site-nav').forEach(nav => {
       nav.setAttribute('aria-label', 'サイトナビゲーション');
-      nav.innerHTML = '<a class="nav-brand" href="index.html"><svg class="archive-brand-mark" aria-hidden="true" viewBox="0 0 36 42" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M18 2 33 8v17L18 40 3 25V8Z"/><path d="M18 10v21 M9 16l18 10 M27 16 9 26"/></svg><span class="archive-brand-copy">チョコットランド<small>ARCHIVE</small></span></a>' +
+      nav.innerHTML = '<a class="nav-brand" href="' + homeHref + '"><svg class="archive-brand-mark" aria-hidden="true" viewBox="0 0 36 42" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M18 2 33 8v17L18 40 3 25V8Z"/><path d="M18 10v21 M9 16l18 10 M27 16 9 26"/></svg><span class="archive-brand-copy">チョコットランド<small>ARCHIVE</small></span></a>' +
         '<div class="archive-theme-switch" role="group" aria-label="カラーテーマ"><button type="button" data-archive-theme="dark">ダーク</button><button type="button" data-archive-theme="chocotto">チョコット</button></div>' +
-        '<div class="nav-links">' + pages.map(p => '<a href="' + p.file + '"' + (p.file === file ? ' class="active" aria-current="page"' : '') + '>' + icon(p.icon) + '<span>' + p.label + '</span></a>').join('') + '</div>';
+        '<div class="nav-links">' + pages.map(p => '<a href="' + (p.href || p.file) + '"' + (p.file === file ? ' class="active" aria-current="page"' : '') + '>' + icon(p.icon) + '<span>' + p.label + '</span></a>').join('') + '</div>';
       nav.querySelectorAll('[data-archive-theme]').forEach(button => button.addEventListener('click', () => setTheme(button.dataset.archiveTheme)));
     });
     setTheme(root.dataset.theme, false);
