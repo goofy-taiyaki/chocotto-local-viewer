@@ -46,7 +46,9 @@ code { font-family: ui-monospace, monospace; color: var(--archive-text); }
 button:disabled, select:disabled, input:disabled { opacity: .44; cursor: default; }
 .pick:focus-within { outline: 2px solid var(--archive-focus); outline-offset: 3px; }
 
-.views { display: grid; grid-template-columns: .86fr 1.22fr .92fr; align-items: start; gap: 15px; margin-top: 20px; }
+.views, .guide-cards { display: grid; align-items: start; gap: 15px; margin-top: 20px; }
+.views { grid-template-columns: .86fr 1.22fr .92fr; }
+.guide-cards { grid-template-columns: minmax(0, 1fr); }
 .panel { min-width: 0; padding: 18px; }
 .panel h2 { margin-bottom: 14px; }
 .panel label { display: block; font-size: .81rem; color: var(--archive-muted); margin-bottom: 4px; }
