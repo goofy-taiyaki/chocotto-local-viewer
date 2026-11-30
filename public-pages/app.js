@@ -1,4 +1,5 @@
 import { createLocalGameFiles } from './local-game-files.js';
+import musicTitles from './music-titles.js';
 import { bindRememberedGameFolder } from './remembered-game-folder.js?v=d30982669f30';
 import { listMaps, renderMap } from './map-preview.js';
 import { generateSpriteGif, listSprites } from './gif-preview.js';
@@ -51,7 +52,7 @@ function selector(name, actionId, onActivate) {
   function populate() {
     const selectedId = select.value;
     const query = filter.value.trim().toLowerCase();
-    const found = rows.filter(row => row.label.toLowerCase().includes(query));
+    const found = rows.filter(row => (row.searchText || row.label).toLowerCase().includes(query));
     const options = found.map(row => new Option(row.label, row.id));
     if (!options.length) options.push(new Option(rows.length ? '該当なし' : '未読み込み', ''));
     select.replaceChildren(...options);
@@ -91,7 +92,10 @@ function loadMusic(files) {
   clearAudio();
   status(audioStatus, '');
   musicFiles = new Map(files.map((file, index) => [String(index), file]));
-  tracks.set([...musicFiles].map(([id, file]) => ({ id, label: file.name })));
+  tracks.set([...musicFiles].map(([id, file]) => {
+    const label = musicTitles[file.name.toLowerCase()] || file.name;
+    return { id, label, searchText: label + ' ' + file.name };
+  }));
   clear.disabled = !gameLoad && !musicFiles.size;
   status(musicSourceStatus, files.length ? files.length + 'ファイルを読み込みました。' : '対応する音源が見つかりません。', !files.length);
 }
@@ -111,7 +115,7 @@ async function playTrack(id) {
   const url = URL.createObjectURL(file.slice(0, file.size, type));
   audioUrl = url;
   audio.src = url;
-  status(audioStatus, file.name);
+  status(audioStatus, musicTitles[file.name.toLowerCase()] || file.name);
   try {
     await audio.play();
   } catch (error) {
@@ -124,6 +128,8 @@ async function playTrack(id) {
 audio.addEventListener('error', () => {
   if (audioUrl && audio.error) status(audioStatus, 'この音源を読み込めませんでした。', true);
 });
+const loopTrack = byId('loop-track');
+loopTrack.addEventListener('change', () => { audio.loop = loopTrack.checked; });
 
 function clearMap() {
   mapRender?.abort();

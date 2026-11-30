@@ -7,10 +7,10 @@
   <meta name="description" content="手元のチョコットランドのゲームファイルから、BGM、マップ背景、モンスターの待機アニメーションを確認するビューアー。">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./css/archive-theme.css?v=38bf744823b1">
-  <link rel="stylesheet" href="./style.css?v=068c076416df">
+  <link rel="stylesheet" href="./style.css?v=5945cda43af3">
   <title>チョコットランド 素材ビューアー</title>
   <script src="./js/archive-shell.js?v=38d75ae3a05e"></script>
-  <script type="module" src="./app.js?v=cdba049bc171"></script>
+  <script type="module" src="./app.js?v=0753a613f1f3"></script>
 </head>
 <body>
   <main class="shell">
@@ -71,11 +71,12 @@
     <div class="views">
       <section class="panel music-panel" aria-labelledby="music-heading">
         <h2 id="music-heading">BGM</h2>
-        <label for="track-filter">ファイル名で絞り込み</label>
+        <label for="track-filter">曲名・ファイル名で絞り込み</label>
         <input id="track-filter" type="search" disabled>
         <label for="track-list">音源</label>
         <select id="track-list" size="7" disabled></select>
         <button type="button" id="play-track" disabled>選んだ音源を再生</button>
+        <label><input type="checkbox" id="loop-track"> 1曲ループ</label>
         <audio id="audio" controls controlslist="nodownload noremoteplayback" disableremoteplayback preload="none"></audio>
         <p class="status" id="audio-status" role="status"></p>
       </section>

@@ -52,7 +52,7 @@ button:disabled, select:disabled, input:disabled { opacity: .44; cursor: default
 .panel { min-width: 0; padding: 18px; }
 .panel h2 { margin-bottom: 14px; }
 .panel label { display: block; font-size: .81rem; color: var(--archive-muted); margin-bottom: 4px; }
-.panel input, .panel select {
+.panel input[type="search"], .panel select {
   width: 100%;
   color: inherit;
   font: inherit;

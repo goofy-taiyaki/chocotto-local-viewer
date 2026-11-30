@@ -38,6 +38,7 @@ js/slate_catalog_data.js
 js/special_cores_data.js
 local-game-files.js
 map-preview.js
+music-titles.js
 remembered-game-folder.js
 simulator-assets.js
 simulator-data.js
