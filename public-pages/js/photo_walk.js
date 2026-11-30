@@ -11,6 +11,32 @@
   const heightOf = image => image.naturalHeight ?? image.height;
   const speed = 144; // map pixels per second
 
+  function normalizeFrames(collection) {
+    const frames = {};
+    for (const [key, strip] of Object.entries(collection || {})) {
+      if (!strip?.image || !Number.isInteger(strip.width) || strip.width <= 0 ||
+          !Number.isInteger(strip.height) || strip.height <= 0 ||
+          !Number.isFinite(strip.anchorX) || !Number.isFinite(strip.anchorY) ||
+          !Array.isArray(strip.durations) || !strip.durations.length ||
+          !strip.durations.every(ms => Number.isFinite(ms) && ms > 0) ||
+          widthOf(strip.image) < strip.width * strip.durations.length || heightOf(strip.image) < strip.height) continue;
+      frames[key] = {...strip, period: strip.durations.reduce((sum, ms) => sum + ms, 0)};
+    }
+    return frames;
+  }
+
+  function chooseClip(frames, motion, back) {
+    return (back && frames[motion + 'Back']) || frames[motion] || frames.stand;
+  }
+
+  function frameAt(strip, elapsed) {
+    let phase = elapsed % strip.period, index = 0;
+    while (index < strip.durations.length - 1 && phase >= strip.durations[index]) {
+      phase -= strip.durations[index++];
+    }
+    return { index, delay: strip.durations.length > 1 ? strip.durations[index] - phase : Infinity };
+  }
+
   function createFootShadow() {
     const stamp = document.createElement('canvas');
     stamp.width = 48;
@@ -34,6 +60,7 @@
       this.onPosition = onPosition;
       this.keys = new Set();
       this.frames = {};
+      this.guests = [];
       this.pose = 'stand';
       this.x = this.y = this.left = this.top = 0;
       this.active = true;
@@ -93,25 +120,45 @@
         this.y = start.y;
         this.reportPosition();
       } else {
+        this.guests = [];
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
       }
       this.resize();
     }
 
     setFrames(collection) {
-      const frames = {};
-      for (const [key, strip] of Object.entries(collection || {})) {
-        if (!strip?.image || !Number.isInteger(strip.width) || strip.width <= 0 ||
-            !Number.isInteger(strip.height) || strip.height <= 0 ||
-            !Number.isFinite(strip.anchorX) || !Number.isFinite(strip.anchorY) ||
-            !Array.isArray(strip.durations) || !strip.durations.length ||
-            !strip.durations.every(ms => Number.isFinite(ms) && ms > 0) ||
-            widthOf(strip.image) < strip.width * strip.durations.length || heightOf(strip.image) < strip.height) continue;
-        frames[key] = {...strip, period: strip.durations.reduce((sum, ms) => sum + ms, 0)};
-      }
-      this.frames = frames;
+      this.frames = normalizeFrames(collection);
       this.clip = null;
       this.wake();
+    }
+
+    setGuests(players = []) {
+      if (this.destroyed) return;
+      const previous = new Map(this.guests.map(guest => [guest.id, guest]));
+      const now = performance.now();
+      this.guests = players
+        .filter(player => Number.isFinite(player.x) && Number.isFinite(player.y))
+        .map(player => {
+          const old = previous.get(player.id);
+          const frames = old && old.source === player.frames ? old.frames : normalizeFrames(player.frames);
+          const clip = chooseClip(frames, player.motion, player.facing === 'back');
+          return {
+            id: player.id, name: player.name, x: player.x, y: player.y, flipped: player.flipped,
+            source: player.frames, frames, clip, frame: 0, seated: clip && clip === frames.sit,
+            clipStarted: old && old.clip === clip ? old.clipStarted : now,
+          };
+        });
+      this.wake();
+    }
+
+    getPlayerState() {
+      return {
+        x: Math.round(this.x),
+        y: Math.round(this.y),
+        motion: this.moving ? 'walk' : this.pose,
+        facing: this.back ? 'back' : 'front',
+        flipped: Boolean(this.flipped),
+      };
     }
 
     setPose(pose) {
@@ -226,18 +273,55 @@
 
     chooseFrame(now) {
       const pose = this.moving ? 'walk' : this.pose;
-      const strip = (this.back && this.frames[pose + 'Back']) || this.frames[pose] || this.frames.stand;
+      const strip = chooseClip(this.frames, pose, this.back);
       if (strip !== this.clip) {
         this.clip = strip;
         this.clipStarted = now;
       }
       if (!strip) return;
-      let phase = (now - this.clipStarted) % strip.period, index = 0;
-      while (index < strip.durations.length - 1 && phase >= strip.durations[index]) {
-        phase -= strip.durations[index++];
+      const frame = frameAt(strip, now - this.clipStarted);
+      this.frame = frame.index;
+      return frame.delay;
+    }
+
+    drawPlayer(ctx, player) {
+      ctx.save();
+      ctx.translate(Math.round(player.x) - this.left, Math.round(player.y) - this.top);
+      const strip = player.clip;
+      const shadowWidth = player.seated ? 48 : 40;
+      const shadowHeight = player.seated ? 14 : 12;
+      ctx.drawImage(this.footShadow, -shadowWidth / 2, -2 - shadowHeight / 2, shadowWidth, shadowHeight);
+      if (strip && widthOf(strip.image) >= strip.width && heightOf(strip.image) >= strip.height) {
+        if (player.flipped) ctx.scale(-1, 1);
+        ctx.drawImage(strip.image, player.frame * strip.width, 0, strip.width, strip.height,
+          -strip.anchorX, -strip.anchorY, strip.width, strip.height);
+      } else {
+        // Show the participant while the locally rendered outfit is still loading.
+        ctx.fillStyle = '#fff4cd';
+        ctx.strokeStyle = '#312116';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, -10, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
       }
-      this.frame = index;
-      return strip.durations.length > 1 ? strip.durations[index] - phase : undefined;
+      ctx.restore();
+    }
+
+    drawGuestName(ctx, guest) {
+      if (!guest.name) return;
+      ctx.save();
+      const x = Math.round(guest.x) - this.left;
+      const y = Math.round(guest.y) - this.top + 16;
+      ctx.font = '12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#312116';
+      ctx.strokeText(guest.name, x, y);
+      ctx.fillStyle = '#fff4cd';
+      ctx.fillText(guest.name, x, y);
+      ctx.restore();
     }
 
     draw(ctx, marker) {
@@ -258,19 +342,16 @@
         ctx.strokeStyle = '#fff4cd';
         ctx.stroke();
       }
-      const strip = this.clip;
-      if (!strip) return;
-      ctx.save();
-      ctx.translate(Math.round(this.x) - this.left, Math.round(this.y) - this.top);
-      // Keep the contact point on the ground as the sprite moves through its frames.
-      const seated = strip === this.frames.sit;
-      const shadowWidth = seated ? 48 : 40;
-      const shadowHeight = seated ? 14 : 12;
-      ctx.drawImage(this.footShadow, -shadowWidth / 2, -2 - shadowHeight / 2, shadowWidth, shadowHeight);
-      if (this.flipped) ctx.scale(-1, 1);
-      ctx.drawImage(strip.image, this.frame * strip.width, 0, strip.width, strip.height,
-        -strip.anchorX, -strip.anchorY, strip.width, strip.height);
-      ctx.restore();
+      const players = [...this.guests];
+      if (this.clip) players.push({
+        x: this.x, y: this.y, clip: this.clip, frame: this.frame,
+        flipped: this.flipped, seated: this.clip === this.frames.sit,
+      });
+      players.sort((a, b) => a.y - b.y);
+      for (const player of players) this.drawPlayer(ctx, player);
+      if (marker) {
+        for (const guest of this.guests) this.drawGuestName(ctx, guest);
+      }
     }
 
     cancelTick() {
@@ -288,10 +369,16 @@
       if (!this.active || !this.scene || !this.visible || document.hidden) return;
       this.advance(clamp((now - this.lastTick) / 1000, 0, 0.1));
       this.lastTick = now;
-      const delay = this.chooseFrame(now);
+      let delay = this.chooseFrame(now) ?? Infinity;
+      for (const guest of this.guests) {
+        if (!guest.clip) continue;
+        const frame = frameAt(guest.clip, now - guest.clipStarted);
+        guest.frame = frame.index;
+        delay = Math.min(delay, frame.delay);
+      }
       this.draw(this.ctx, true);
       if (this.moving) this.raf = requestAnimationFrame(this.tick);
-      else if (delay !== undefined) {
+      else if (delay < Infinity) {
         this.timer = setTimeout(() => { this.raf = requestAnimationFrame(this.tick); }, Math.ceil(delay));
       }
     }
@@ -323,6 +410,7 @@
       this.observer.disconnect();
       this.events.abort();
       this.frames = {};
+      this.guests = [];
       this.scene = this.clip = null;
     }
   }

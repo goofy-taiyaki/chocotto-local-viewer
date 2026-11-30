@@ -56,6 +56,13 @@
 .photo-music-options[hidden] { display: none; }
 .photo-music-options label { max-width: 100%; }
 .photo-music-options :is(select, input) { max-width: 100%; margin-inline-start: 6px; }
+.photo-room { padding: 8px 18px 10px; font-size: .8rem; }
+.photo-room-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.photo-room-controls[hidden] { display: none; }
+.photo-room label { max-width: 100%; }
+.photo-room input { max-width: 100%; }
+#photoRoomInvite { width: min(30rem, 60vw); }
+.photo-room p { margin: 4px 0 0; }
 .photo-view {
   position: relative;
   display: grid;

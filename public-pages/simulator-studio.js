@@ -98,6 +98,21 @@ function createPicker(readCatalog, select, search, notice, allowNone, changeMap)
   search.addEventListener('input', filter);
 
   return {
+    selectMap(id) {
+      const next = maps.find(map => map.id === id);
+      if (!next) return false;
+      if (selection !== next) {
+        selection = next;
+        search.value = '';
+        renderNotice = '';
+        filter();
+        changeMap(selection);
+      }
+      return true;
+    },
+    setMapLocked(locked) {
+      search.disabled = select.disabled = locked || !maps.length;
+    },
     async open(preferred) {
       const current = ++version;
       selection = null;
@@ -240,6 +255,7 @@ export function installSimulatorStudio({ getGame, subscribeGameChange, loadFrame
       getMusicFiles: () => (getGame()?.files || []).filter(file =>
         /(?:^|\/)sound\/music\//i.test(file.webkitRelativePath)),
       getMusicTitle: filename => musicTitles[filename.toLowerCase()],
+      bindRoom: window.ChocPhotoRoom?.bind,
       onSourceChange: subscribeGameChange,
       previewOnly: true,
     }),

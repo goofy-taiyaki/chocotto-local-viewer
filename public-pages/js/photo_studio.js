@@ -151,7 +151,8 @@
     const overview = byId('photoOverviewMap');
     const stageStatus = byId('photoStageStatus');
     const message = byId('photoMessage');
-    const { readMap = loadMap, readFrames = loadFrames, getMusicFiles, getMusicTitle, onSourceChange, previewOnly = false } = options;
+    const { readMap = loadMap, readFrames = loadFrames, getMusicFiles, getMusicTitle,
+      onSourceChange, previewOnly = false, bindRoom } = options;
     const trackSelect = getMusicFiles && byId('photoMusicTrack');
     const musicFolder = getMusicFiles && byId('photoMusicFolder');
     const filesByName = new Map();
@@ -245,6 +246,7 @@
       stageStatus.textContent = [session.mapError, session.outfitError].filter(Boolean).join(' ') ||
         (!session.mapReady ? (session.map ? 'マップを読み込み中…' : '撮影マップを選んでください。') :
           !session.outfitReady ? 'コーデを読み込み中…' : '');
+      room?.onStateChange();
     }
 
     async function changeMap(map) {
@@ -290,6 +292,25 @@
 
     const picker = window.CharacterBackdrops.bindPhotoPicker(byId('photoMap'),
       byId('photoSearch'), byId('photoSearchNotice'), changeMap);
+    const room = bindRoom?.({
+      dialog,
+      openStudio: open,
+      readFrames,
+      selectMap: id => picker.selectMap(id),
+      setMapLocked: locked => picker.setMapLocked(locked),
+      setGuests: guests => session?.walk.setGuests(guests),
+      getState() {
+        if (!session) return null;
+        const appearance = Object.fromEntries(outfit());
+        delete appearance.motion;
+        return {
+          mapId: session.map?.id,
+          ready: session.mapReady && session.outfitReady,
+          appearance,
+          position: session.mapReady ? session.walk.getPlayerState() : null,
+        };
+      },
+    });
 
     async function open() {
       if (dialog.open) return;
@@ -303,6 +324,7 @@
         mapReady: false, outfitReady: false, saving: false, revision: 0, frames: [],
       };
       session = current;
+      room?.onStateChange();
       picker.open(byId('avatarBackdrop').value);
       canvas.focus({preventScroll: true});
       try {
@@ -335,6 +357,7 @@
     }
 
     function stop() {
+      room?.close();
       music.stop();
       if (trackSelect) {
         filesByName.clear();

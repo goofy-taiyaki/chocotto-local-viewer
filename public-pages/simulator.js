@@ -3,7 +3,7 @@ import { bindRememberedGameFolder } from './remembered-game-folder.js?v=d3098266
 import { releaseAvatarFrames, renderAvatarFrames } from './avatar-renderer.js';
 import { installSimulatorAssets } from './simulator-assets.js';
 import { loadSimulatorData } from './simulator-data.js';
-import { installSimulatorStudio } from './simulator-studio.js?v=1d174527986a';
+import { installSimulatorStudio } from './simulator-studio.js?v=1bc655db0f46';
 
 const picker = document.getElementById('simulator-game');
 const clear = document.getElementById('simulator-clear');
@@ -155,6 +155,7 @@ async function loadGameFolder(files, { reason, signal: selectionSignal } = {}) {
     document.getElementById('btnOpenMasterData').disabled = false;
     clear.hidden = false;
     status.textContent = catalog.equipment.length.toLocaleString('ja-JP') + '件の装備を読み込みました。';
+    window.ChocPhotoRoom?.openInvitation();
   } catch (error) {
     if (signal.aborted) return;
     setGame(null);
