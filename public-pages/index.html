@@ -6,10 +6,10 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src blob: data:; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="description" content="手元のチョコットランドのゲームファイルから、BGM、マップ背景、モンスターの待機アニメーションを確認するビューアー。">
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./css/archive-theme.css">
+  <link rel="stylesheet" href="./css/archive-theme.css?v=8d44988b5be9">
   <link rel="stylesheet" href="./style.css?v=d54cf8f46e4b">
   <title>チョコットランド 素材ビューアー</title>
-  <script src="./js/archive-shell.js?v=2fc37ea89a37"></script>
+  <script src="./js/archive-shell.js?v=e7072f5cea9c"></script>
   <script type="module" src="./app.js"></script>
 </head>
 <body>
@@ -29,19 +29,29 @@
     <section class="sources" aria-label="ローカルファイル">
       <div class="source">
         <h2>ゲームフォルダ</h2>
-        <p id="game-help"><code>choco.exe</code> と各種 <code>.pak</code> が入っているフォルダを選んでください。</p>
+        <p id="game-help">標準の場所か、<code>choco.exe</code> と各種 <code>.pak</code> が入っているフォルダを選んでください。</p>
+        <div class="archive-folder-path">
+          <code id="game-default-path">C:\Hange\JAPANESE\chocotto</code>
+          <button type="button" data-copy-folder="game-default-path">パスをコピー</button>
+          <span role="status"></span>
+        </div>
         <label class="pick">
           ゲームフォルダを選択
-          <input id="game-picker" type="file" webkitdirectory multiple aria-describedby="game-help">
+          <input id="game-picker" type="file" webkitdirectory multiple aria-describedby="game-help game-default-path">
         </label>
         <p class="status" id="game-status" role="status"></p>
       </div>
       <div class="source">
         <h2>BGMフォルダ</h2>
         <p id="music-help">音楽だけ聴く場合は、ゲーム内の <code>sound/music</code> を選んでください。</p>
+        <div class="archive-folder-path">
+          <code id="music-default-path">C:\Hange\JAPANESE\chocotto\sound\music</code>
+          <button type="button" data-copy-folder="music-default-path">BGMのパスをコピー</button>
+          <span role="status"></span>
+        </div>
         <label class="pick secondary">
           BGMフォルダを選択
-          <input id="music-picker" type="file" webkitdirectory multiple aria-describedby="music-help">
+          <input id="music-picker" type="file" webkitdirectory multiple aria-describedby="music-help music-default-path">
         </label>
         <p class="status" id="music-source-status" role="status"></p>
       </div>

@@ -16,10 +16,10 @@
   <!-- Stylesheet -->
   <link rel="stylesheet" href="css/equipment.css?v=20261106_core_icon_v1">
   <link rel="stylesheet" href="css/chocotto-official.css">
-  <link rel="stylesheet" href="css/archive-theme.css">
+  <link rel="stylesheet" href="css/archive-theme.css?v=8d44988b5be9">
   <link rel="stylesheet" href="css/archive-equipment.css?v=20261122_coord">
   <link rel="stylesheet" href="css/photo_studio.css?v=20261122_bgm">
-  <script src="js/archive-shell.js?v=2fc37ea89a37"></script>
+  <script src="js/archive-shell.js?v=e7072f5cea9c"></script>
   <script src="js/slate_catalog_data.js" defer></script>
   <script src="js/slate_catalog.js" defer></script>
   <link rel="stylesheet" href="css/boost_planner.css">
@@ -87,8 +87,13 @@
     <!-- Main Three-Window Layout (公式ゲーム画面完全再現: Item ── Pop-up ── Character) -->
   <section class="simulator-source" aria-label="ローカルゲームフォルダ">
       <label for="simulator-game">ゲームフォルダ</label>
-      <p id="simulator-source-help"><code>choco.exe</code> と <code>.pak</code> が入っているフォルダを選んでください。</p>
-      <input id="simulator-game" type="file" webkitdirectory aria-describedby="simulator-source-help">
+      <p id="simulator-source-help">標準の場所か、<code>choco.exe</code> と <code>.pak</code> が入っているフォルダを選んでください。</p>
+      <div class="archive-folder-path">
+        <code id="simulator-default-path">C:\Hange\JAPANESE\chocotto</code>
+        <button type="button" data-copy-folder="simulator-default-path">パスをコピー</button>
+        <span role="status"></span>
+      </div>
+      <input id="simulator-game" type="file" webkitdirectory aria-describedby="simulator-source-help simulator-default-path">
       <button id="simulator-clear" type="button" hidden>読み込みを解除</button>
       <p id="simulator-source-status" role="status"></p>
     </section>

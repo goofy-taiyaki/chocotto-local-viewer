@@ -80,6 +80,22 @@
     });
   }
 
+  async function copyFolderPath(button) {
+    const path = document.getElementById(button.dataset.copyFolder);
+    const status = button.parentElement.querySelector('[role="status"]');
+    try {
+      await navigator.clipboard.writeText(path.textContent);
+      status.textContent = 'コピーしました。フォルダ選択画面のアドレス欄に貼り付けてください。';
+    } catch (_) {
+      const selection = window.getSelection();
+      const range = document.createRange();
+      range.selectNodeContents(path);
+      selection.removeAllRanges();
+      selection.addRange(range);
+      status.textContent = 'パスを選択しました。Ctrl+Cでコピーしてください。';
+    }
+  }
+
   function ready() {
     const file = location.pathname.split('/').pop() || 'index.html';
     document.querySelectorAll('.site-nav').forEach(nav => {
@@ -90,6 +106,11 @@
       nav.querySelectorAll('[data-archive-theme]').forEach(button => button.addEventListener('click', () => setTheme(button.dataset.archiveTheme)));
     });
     setTheme(root.dataset.theme, false);
+    if (publicSite) {
+      document.querySelectorAll('[data-copy-folder]').forEach(button => {
+        button.addEventListener('click', () => copyFolderPath(button));
+      });
+    }
     const main = document.querySelector('main, .main-layout, .main-grid, .page-main');
     if (main) {
       if (!main.id) main.id = 'archive-main';
