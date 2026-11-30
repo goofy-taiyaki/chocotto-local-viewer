@@ -1,0 +1,42 @@
+name: Deploy local-file viewer to GitHub Pages
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+      - name: Stage public site files
+        run: |
+          set -euo pipefail
+          mkdir _pages
+          for name in index.html style.css app.js local-game-files.js blowfish.js map-preview.js gif-preview.js; do
+            source="public-pages/$name"
+            test -f "$source" && test ! -L "$source" || exit 1
+            install -m 0644 "$source" "_pages/$name"
+          done
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _pages
+
+  deploy:
+    runs-on: ubuntu-latest
+    needs: package
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
