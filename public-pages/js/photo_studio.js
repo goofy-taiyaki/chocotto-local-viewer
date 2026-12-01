@@ -188,13 +188,9 @@
     if (preview) {
       preview.id = 'photoCapturePreview';
       preview.hidden = true;
-      const actions = document.createElement('div');
-      actions.className = 'photo-preview-actions';
-      const saveHint = document.createElement('span');
-      saveHint.id = 'photoPreviewSaveHint';
-      saveHint.textContent = '右クリックで保存';
       const closePreview = document.createElement('button');
       closePreview.type = 'button';
+      closePreview.className = 'photo-preview-close';
       closePreview.textContent = '閉じる';
       closePreview.setAttribute('aria-label', '撮影プレビューを閉じる');
       closePreview.addEventListener('click', () => {
@@ -202,8 +198,7 @@
         message.textContent = '';
         save.focus();
       });
-      actions.append(saveHint, closePreview);
-      preview.append(actions, previewBody);
+      preview.append(closePreview, previewBody);
       message.before(preview);
       save.textContent = '撮影してプレビュー';
       save.setAttribute('aria-controls', preview.id);
@@ -435,7 +430,6 @@
         clearPreview();
         shot.setAttribute('role', 'img');
         shot.setAttribute('aria-label', map.name + 'の撮影プレビュー');
-        shot.setAttribute('aria-describedby', 'photoPreviewSaveHint');
         shot.style.display = 'block';
         shot.style.maxWidth = '100%';
         shot.style.height = 'auto';
