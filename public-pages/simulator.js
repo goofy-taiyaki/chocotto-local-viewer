@@ -4,7 +4,7 @@ import { releaseAvatarFrames, renderAvatarFrames } from './avatar-renderer.js?v=
 import { installSimulatorAssets } from './simulator-assets.js';
 import { loadSimulatorData } from './simulator-data.js';
 import { prepareOutfitEffects } from './simulator-effects.js?v=1fedc907e7a9';
-import { installSimulatorStudio } from './simulator-studio.js?v=1bc655db0f46';
+import { installSimulatorStudio } from './simulator-studio.js?v=cba6ed744745';
 
 const picker = document.getElementById('simulator-game');
 const clear = document.getElementById('simulator-clear');

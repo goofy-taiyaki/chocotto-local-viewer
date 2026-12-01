@@ -1,7 +1,7 @@
 import { createLocalGameFiles } from './local-game-files.js';
 import musicTitles from './music-titles.js';
 import { bindRememberedGameFolder } from './remembered-game-folder.js?v=d30982669f30';
-import { listMaps, renderMap } from './map-preview.js';
+import { listMaps, renderMap } from './map-preview.js?v=289bb4b55c7d';
 import { generateSpriteGif, listSprites } from './gif-preview.js';
 
 const audioTypes = new Map([

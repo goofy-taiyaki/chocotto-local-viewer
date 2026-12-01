@@ -52,3 +52,4 @@ simulator-studio.js
 simulator.css
 simulator.js
 style.css
+supported-map-ids.js

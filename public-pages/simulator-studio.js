@@ -1,4 +1,4 @@
-import { listMaps, renderMap } from './map-preview.js';
+import { listMaps, renderMap } from './map-preview.js?v=289bb4b55c7d';
 import { mapNames } from './simulator-map-labels.js';
 import musicTitles from './music-titles.js';
 

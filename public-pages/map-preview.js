@@ -1,3 +1,5 @@
+import { supportedMapIds } from './supported-map-ids.js?v=61b9674162f3';
+
 const MAP_PATH = /^map\/([a-z0-9_]+)\.xml$/i;
 const PNG_REFERENCE = /^([A-Za-z0-9_]+\.pak):([A-Za-z0-9_/]+\.png)$/;
 const ARCHIVE = 'data.pak';
@@ -74,7 +76,9 @@ export async function listMaps(game, { signal } = {}) {
   const maps = [];
   for (const entry of entries) {
     const match = MAP_PATH.exec(entry);
-    if (match) maps.push({ id: entry, label: match[1] });
+    if (match && supportedMapIds.has(match[1].toLowerCase())) {
+      maps.push({ id: entry, label: match[1] });
+    }
   }
   return maps.sort((left, right) => mapOrder.compare(left.label, right.label));
 }
