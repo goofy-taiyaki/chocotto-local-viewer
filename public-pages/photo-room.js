@@ -1,4 +1,4 @@
-import { createPhotoRoomClient } from './photo-room-client.js?v=bad586fa1be6';
+import { createPhotoRoomClient } from './photo-room-client.js?v=cfa27e65c17f';
 
 const apiOrigin = document.querySelector('meta[name="photo-room-api-origin"]')?.content;
 const roomPattern = /^[A-Za-z0-9_-]{8,64}$/;

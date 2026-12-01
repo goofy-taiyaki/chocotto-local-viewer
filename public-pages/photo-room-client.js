@@ -51,7 +51,8 @@ function avatarAppearance(appearance, syncEffects) {
 function mapPosition(position, mapId) {
   if (!position || !Number.isFinite(position.x) || !Number.isFinite(position.y)) return null;
   const { x, y, facing, motion } = position;
-  return { x: Math.round(x), y: Math.round(y), facing, motion, map: position.map || mapId };
+  return { x: Math.round(x), y: Math.round(y), facing, motion,
+    flipped: position.flipped === true, map: position.map || mapId };
 }
 
 function toSnapshot(response) {
