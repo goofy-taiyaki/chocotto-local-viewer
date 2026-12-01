@@ -3,6 +3,7 @@ import { bindRememberedGameFolder } from './remembered-game-folder.js?v=d3098266
 import { releaseAvatarFrames, renderAvatarFrames } from './avatar-renderer.js';
 import { installSimulatorAssets } from './simulator-assets.js';
 import { loadSimulatorData } from './simulator-data.js';
+import { prepareOutfitEffects } from './simulator-effects.js';
 import { installSimulatorStudio } from './simulator-studio.js?v=1bc655db0f46';
 
 const picker = document.getElementById('simulator-game');
@@ -56,6 +57,7 @@ class LocalAvatarRenderer {
     this.request?.abort();
     this.request = null;
     clearTimeout(this.timer);
+    cancelAnimationFrame(this.animation);
     releaseAvatarFrames(this.frames);
     this.frames = null;
     this.canvas.width = 144;
@@ -86,21 +88,40 @@ class LocalAvatarRenderer {
         return;
       }
       this.frames = frames;
-      this.canvas.width = frames.width;
-      this.canvas.height = frames.height;
+      const {width, height, anchorX, anchorY, effects} = frames;
+      const bounds = effects?.bounds ?? [];
+      const left = Math.min(-anchorX, ...bounds.map(rect => rect[0]));
+      const top = Math.min(-anchorY, ...bounds.map(rect => rect[1]));
+      this.anchorX = -left;
+      this.anchorY = -top;
+      this.canvas.width = Math.max(width - anchorX, ...bounds.map(rect => rect[2])) - left;
+      this.canvas.height = Math.max(height - anchorY, ...bounds.map(rect => rect[3])) - top;
       this.canvas.dataset.motion = motion;
       this.context.imageSmoothingEnabled = false;
+      this.started = performance.now();
       this.paint(0);
     } catch (error) {
       if (!request.signal.aborted) badge.textContent = error.message;
     }
   }
 
-  paint(frame) {
-    const { image, width, height, durations } = this.frames;
-    this.context.clearRect(0, 0, width, height);
-    this.context.drawImage(image, frame * width, 0, width, height, 0, 0, width, height);
-    this.timer = setTimeout(() => this.paint((frame + 1) % durations.length), durations[frame]);
+  paint(frame, now = this.started) {
+    const { image, width, height, anchorX, anchorY, durations, effects } = this.frames;
+    const elapsed = now - this.started;
+    const context = this.context;
+    if (effects) {
+      let phase = elapsed % durations.reduce((sum, ms) => sum + ms, 0);
+      while (frame < durations.length - 1 && phase >= durations[frame]) phase -= durations[frame++];
+    }
+    context.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    context.save();
+    context.translate(this.anchorX, this.anchorY);
+    effects?.draw(context, elapsed, false);
+    context.drawImage(image, frame * width, 0, width, height, -anchorX, -anchorY, width, height);
+    effects?.draw(context, elapsed, true);
+    context.restore();
+    if (effects) this.animation = requestAnimationFrame(time => this.paint(0, time));
+    else this.timer = setTimeout(() => this.paint((frame + 1) % durations.length), durations[frame]);
   }
 }
 
@@ -118,7 +139,7 @@ document.addEventListener('click', event => {
 function loadApplication() {
   return new Promise((resolve, reject) => {
     const script = document.createElement('script');
-    script.src = './js/equipment_app.js?v=20c045a95ab1';
+    script.src = './js/equipment_app.js?v=91c29a83fcc9';
     script.onload = resolve;
     script.onerror = () => reject(new Error('シミュレーターを読み込めませんでした。'));
     document.head.append(script);
@@ -143,8 +164,15 @@ async function loadGameFolder(files, { reason, signal: selectionSignal } = {}) {
     if (requiredFiles.some(name => !source.get(name))) {
       throw new Error(requiredFiles.join('、') + ' が入っているゲームフォルダを選んでください。');
     }
-    const catalog = await loadSimulatorData(source, { signal });
+    const [catalog, outfit] = await Promise.all([
+      loadSimulatorData(source, { signal }), prepareOutfitEffects(source, signal),
+    ]);
     signal.throwIfAborted();
+    for (const item of catalog.equipment) {
+      if (outfit.equipment.has(item.id)) item.outfitEffect = true;
+    }
+    window.ChocPublicSimulator.outfitAuraAvailable = outfit.hasAura;
+    document.body.classList.toggle('coord-hand-effects', catalog.equipment.some(item => item.slot === 'arms' && item.outfitEffect));
     window.CHOC_EQUIPMENT_DATA = catalog.equipment;
     window.CHOC_JOB_REINFORCE_DATA = catalog.jobReinforce;
     setGame(source);

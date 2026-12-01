@@ -41,6 +41,25 @@
 #characterWindow:not([data-active-tab="status"]) .simulator-map-backdrop { display: none; }
 img[data-local-asset]:not([src]) { color: transparent; }
 
+.equipment-page.coord-active .chocotto-mid-section { grid-template-columns: minmax(0, 520px); }
+.equipment-page.coord-active .choc-equipment-stage { max-width: none; }
+.equipment-page.coord-active #chocAvatarContainer {
+  width: 100%;
+  max-width: none;
+  height: clamp(220px, 58vw, 300px);
+  aspect-ratio: auto;
+}
+.equipment-page.coord-active #avatarSurface { grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.equipment-page.coord-active #avatarCanvas {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
 @media (max-width: 560px) {
   .simulator-source { grid-template-columns: 1fr; }
 }

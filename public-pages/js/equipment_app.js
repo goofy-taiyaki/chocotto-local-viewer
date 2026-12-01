@@ -25,12 +25,13 @@
     'back_262', 'cap_523', 'cap_524', 'shield_319', 'transform_070',
   ]);
   const COORD_STORAGE = 'choc_appearance_coord_v1';
-  const coord = {equips: {}, applied: false};
+  const coord = {equips: {}, applied: false, refineAura: false};
   let pickerBeforeCoord = null;
 
   function isCoordItem(item) {
     const sprite = item?.sprite?.toLowerCase();
-    return Boolean(sprite && /^(?:arms|back|cap|pc|shield|transform)_/.test(sprite) && !UNAVAILABLE_COORD_SPRITES.has(sprite));
+    return Boolean(item?.outfitEffect ||
+      (sprite && /^(?:arms|back|cap|pc|shield|transform)_/.test(sprite) && !UNAVAILABLE_COORD_SPRITES.has(sprite)));
   }
 
   function getAvatarEquipment() {
@@ -39,12 +40,17 @@
     return preview || applyToStatus ? {...state.currentEquip, ...coord.equips} : state.currentEquip;
   }
 
-  function avatarParams(equipment, motion) {
+  function avatarParams(equipment, motion, includeEffects = false) {
     const gender = state.charGender === '♀' ? 'W' : 'M';
     const params = new URLSearchParams({motion, gender, hair: state.charHair || '001', face: state.charFace || '001'});
     for (const slot of ['weapon', 'clothes', 'back', 'head', 'shield', 'neck']) {
       const sprite = equipment[slot]?.sprite;
       if (sprite) params.set(slot, sprite);
+    }
+    if (includeEffects && window.ChocPublicSimulator) {
+      const effects = Object.values(equipment).filter(item => item?.outfitEffect).map(item => item.id);
+      if (effects.length) params.set('effectItems', effects.join(','));
+      if (coord.refineAura) params.set('refineAura', '8');
     }
     return params;
   }
@@ -53,6 +59,7 @@
     try {
       const saved = JSON.parse(localStorage.getItem(COORD_STORAGE));
       coord.applied = saved?.applied === true;
+      coord.refineAura = saved?.refineAura === true;
       for (const [slot, id] of Object.entries(saved?.equips || {})) {
         const item = state.itemMap.get(id);
         if (isCoordItem(item) && item.slot === slot) coord.equips[slot] = item;
@@ -63,7 +70,7 @@
   function saveCoord() {
     const equips = Object.fromEntries(Object.entries(coord.equips).map(([slot, item]) => [slot, item.id]));
     try {
-      localStorage.setItem(COORD_STORAGE, JSON.stringify({equips, applied: coord.applied}));
+      localStorage.setItem(COORD_STORAGE, JSON.stringify({equips, applied: coord.applied, refineAura: coord.refineAura}));
     } catch (_) {
       document.getElementById('coordSaveNotice').textContent = 'このブラウザではコーデを保存できません。';
     }
@@ -544,7 +551,7 @@
     // Initialize Dynamic Avatar Renderer
     const publicSimulator = window.ChocPublicSimulator;
     window.avatarRenderer = publicSimulator
-      ? publicSimulator.createAvatarRenderer(motion => avatarParams(getAvatarEquipment(), motion))
+      ? publicSimulator.createAvatarRenderer(motion => avatarParams(getAvatarEquipment(), motion, state.activeCharTab === 'coord'))
       : new AvatarRenderer();
 
     // Expose app controls to window for testing and external integrations
@@ -726,6 +733,21 @@
   // Bind Events
   function bindEvents() {
     const applyCoord = document.getElementById('coordApply');
+    if (window.ChocPublicSimulator) {
+      const aura = document.createElement('input');
+      aura.type = 'checkbox';
+      aura.id = 'coordRefineAura';
+      aura.disabled = !window.ChocPublicSimulator.outfitAuraAvailable;
+      aura.checked = coord.refineAura;
+      const label = document.createElement('label');
+      label.append(aura, ' 全8部位＋20の錬成オーラ');
+      document.querySelector('.coord-controls [data-photo-open]').before(label);
+      aura.addEventListener('change', () => {
+        coord.refineAura = aura.checked;
+        window.avatarRenderer?.update();
+        saveCoord();
+      });
+    }
     applyCoord.checked = coord.applied;
     applyCoord.addEventListener('change', () => {
       coord.applied = applyCoord.checked;
@@ -2115,7 +2137,7 @@
     window.CharacterBackdrops?.bind(document.getElementById('avatarBackdrop'),
       document.getElementById('avatarSurface'), document.getElementById('avatarBackdropSearch'),
       document.getElementById('avatarBackdropNotice'));
-    window.PhotoStudio?.bind(() => avatarParams({...state.currentEquip, ...coord.equips}, 'stand'));
+    window.PhotoStudio?.bind(() => avatarParams({...state.currentEquip, ...coord.equips}, 'stand', true));
   }
 
   function closeAppearanceControls() {

@@ -373,12 +373,13 @@ html[data-theme="dark"] .equipment-page .detail-modal :is([style*="color: #16a34
 .equipment-page :is(.coord-controls, .coord-picker-note, .coord-clear) { display: none; }
 .equipment-page.coord-active :is(.coord-controls, .coord-picker-note, .coord-clear) { display: block; }
 .equipment-page.coord-active :is(.normal-picker-note, #invSortSelect,
-  .part-tab-btn[data-slot="arms"], .part-tab-btn[data-slot="boots"],
+  .part-tab-btn[data-slot="boots"],
   .chocotto-job-row, .choc-stats-right-col, .choc-bottom-stats-board, .choc-bottom-bar,
   #slateCompositionNotice, #slateAppliedSummary, #boostTotalsNotice, #dopingStatusControls,
-  #slot_arms, #slot_boots, #btnClearAll, #slot_waist, #btnCardSlotStaticUI) { display: none; }
+  #slot_boots, #btnClearAll, #slot_waist, #btnCardSlotStaticUI) { display: none; }
+.equipment-page.coord-active:not(.coord-hand-effects) :is(.part-tab-btn[data-slot="arms"], #slot_arms) { display: none; }
 .equipment-page.coord-active .chocotto-mid-section { grid-template-columns: minmax(0, 430px); justify-content: center; }
-.equipment-page.coord-active .choc-slots-top-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.equipment-page.coord-active:not(.coord-hand-effects) .choc-slots-top-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .equipment-page.coord-active .choc-col-slots { justify-content: center; }
 .equipment-page.coord-active .choc-bottom-slots-row { justify-content: center; }
 .equipment-page .coord-controls { padding: 10px 12px; border: 1px solid var(--archive-border); border-radius: 6px; }

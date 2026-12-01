@@ -184,11 +184,30 @@
       trackSelect.value = filesByName.has(selected) ? selected : '';
     }
     const preview = previewOnly ? document.createElement('div') : null;
+    const previewBody = preview && document.createElement('div');
     if (preview) {
       preview.id = 'photoCapturePreview';
       preview.hidden = true;
+      const actions = document.createElement('div');
+      actions.className = 'photo-preview-actions';
+      const saveHint = document.createElement('span');
+      saveHint.id = 'photoPreviewSaveHint';
+      saveHint.textContent = '右クリックで保存';
+      const closePreview = document.createElement('button');
+      closePreview.type = 'button';
+      closePreview.textContent = '閉じる';
+      closePreview.setAttribute('aria-label', '撮影プレビューを閉じる');
+      closePreview.addEventListener('click', () => {
+        clearPreview();
+        message.textContent = '';
+        save.focus();
+      });
+      actions.append(saveHint, closePreview);
+      preview.append(actions, previewBody);
       message.before(preview);
       save.textContent = '撮影してプレビュー';
+      save.setAttribute('aria-controls', preview.id);
+      save.setAttribute('aria-expanded', 'false');
     }
     let session;
 
@@ -198,9 +217,10 @@
 
     function clearPreview() {
       if (!preview) return;
-      resetCanvas(preview.firstElementChild);
-      preview.replaceChildren();
+      resetCanvas(previewBody.firstElementChild);
+      previewBody.replaceChildren();
       preview.hidden = true;
+      save.setAttribute('aria-expanded', 'false');
     }
 
     function resetMap(current) {
@@ -415,12 +435,14 @@
         clearPreview();
         shot.setAttribute('role', 'img');
         shot.setAttribute('aria-label', map.name + 'の撮影プレビュー');
+        shot.setAttribute('aria-describedby', 'photoPreviewSaveHint');
         shot.style.display = 'block';
         shot.style.maxWidth = '100%';
         shot.style.height = 'auto';
         shot.style.margin = '0 auto';
-        preview.replaceChildren(shot);
+        previewBody.replaceChildren(shot);
         preview.hidden = false;
+        save.setAttribute('aria-expanded', 'true');
         message.textContent = map.name + 'の撮影プレビュー（' + shot.width + ' × ' + shot.height + ' px）';
         return;
       }

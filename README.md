@@ -2,6 +2,16 @@
 
 手元のWindows版チョコットランドのゲームフォルダを使って、BGM、マップ、モンスターGIF、キャラクターシミュレーターを利用できます。
 
+## このブランチをローカルで試す
+
+チャット、参加者のエフェクト、撮影プレビューの保存案内を含むローカル確認用のブランチです。クローンしたフォルダで次を実行します。
+
+```powershell
+python -B tools/photo_room_server.py --site public-pages --port 18768 --chat-preview
+```
+
+[ローカル版](http://127.0.0.1:18768/equipment.html) を開き、ゲームフォルダを読み込みます。「コーデ」→「マップで記念撮影」からルームを作成し、同じPCの別ウィンドウで招待URLを開きます。チャット履歴はルーム内の最新50件をメモリに保持し、ルーム終了時に消えます。集合写真は一時表示され、手動で保存する場合は画像を右クリックします。
+
 [公開サイト](https://goofy-taiyaki.github.io/chocotto-local-viewer/) · [キャラクターシミュレーター](https://goofy-taiyaki.github.io/chocotto-local-viewer/equipment.html) · [詳しい説明書](https://goofy-taiyaki.github.io/chocotto-local-viewer/guide.html)
 
 ## 初回の設定

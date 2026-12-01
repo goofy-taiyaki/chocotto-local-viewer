@@ -1,3 +1,5 @@
+import { drawOutfitEffects, loadOutfitEffectLayers } from './simulator-effects.js';
+
 const ARCHIVE = 'image_avatar.pak';
 const PREFIX = 'image_avatar/';
 const BODY_WIDTH = 144;
@@ -258,8 +260,20 @@ export async function renderAvatarFrames(game, appearance, {motion = 'stand', fa
   const cells = new Map(sequence.map(frame => [frame, []]));
   const scratch = document.createElement('canvas');
   try {
-    await collectLayers(game, index, player, cells, scratch, signal);
-    return composeStrip(cells, sequence, durations, scratch, signal);
+    const params = appearance instanceof URLSearchParams ? Object.fromEntries(appearance) : appearance;
+    // Effects are local layers. The original avatar cells keep their own timing and size.
+    const [, effects] = await Promise.all([
+      collectLayers(game, index, player, cells, scratch, signal),
+      loadOutfitEffectLayers(game, params, motion, facing, signal),
+    ]);
+    const strip = composeStrip(cells, sequence, durations, scratch, signal);
+    if (effects.length) {
+      strip.effects = {
+        bounds: effects.map(({x, y, texture}) => [x, y, x + texture.width, y + texture.height]),
+        draw: (context, elapsed, front) => drawOutfitEffects(context, effects, elapsed, front),
+      };
+    }
+    return strip;
   } finally {
     scratch.width = 0;
     scratch.height = 0;

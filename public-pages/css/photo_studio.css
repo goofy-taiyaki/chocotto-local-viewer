@@ -99,6 +99,16 @@
   color: var(--archive-bg);
 }
 #photoStudio :is(button,select):disabled { opacity: .55; cursor: default; }
+.photo-preview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px 12px;
+  margin: 8px 18px;
+  color: var(--archive-muted);
+  font-size: .8rem;
+}
 #photoLocation { padding: 8px 18px 12px; border-top: 1px solid var(--archive-border); }
 #photoLocation summary { width: fit-content; cursor: pointer; font-size: .85rem; }
 #photoPosition { margin-left: 6px; color: var(--archive-muted); font-variant-numeric: tabular-nums; }
