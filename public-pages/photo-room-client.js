@@ -1,6 +1,7 @@
 const pollInterval = 300;
 const requestTimeout = 5000;
 const avatarFields = ['gender', 'hair', 'face', 'weapon', 'clothes', 'back', 'head', 'shield', 'neck'];
+const effectItemIds = /^[1-9][0-9]{0,9}(?:,[1-9][0-9]{0,9}){0,7}$/;
 
 async function post(url, body, { signal, keepalive = false, credentials, redirect }) {
   const controller = new AbortController();
@@ -32,11 +33,19 @@ async function post(url, body, { signal, keepalive = false, credentials, redirec
   }
 }
 
-function avatarAppearance(appearance) {
+function avatarAppearance(appearance, syncEffects) {
   const values = appearance instanceof URLSearchParams ? Object.fromEntries(appearance) : appearance;
-  return Object.fromEntries(avatarFields
+  const result = Object.fromEntries(avatarFields
     .filter(field => typeof values?.[field] === 'string')
     .map(field => [field, values[field]]));
+  if (syncEffects) {
+    if (values?.refineAura === '8') result.refineAura = values.refineAura;
+    if (typeof values?.effectItems === 'string' && effectItemIds.test(values.effectItems) &&
+        values.effectItems.split(',').every(id => Number(id) <= 0xffffffff)) {
+      result.effectItems = values.effectItems;
+    }
+  }
+  return result;
 }
 
 function mapPosition(position, mapId) {
@@ -52,11 +61,13 @@ function toSnapshot(response) {
     hostId: response.hostId,
     mapId: response.map,
     participants: response.players.map(player => ({ ...player, ...player.position })),
+    ...(response.messages && { messages: response.messages }),
   };
 }
 
-export function createPhotoRoomClient({ apiOrigin, onSnapshot, onError, onLeave, getUpdate } = {}) {
+export function createPhotoRoomClient({ apiOrigin, onSnapshot, onError, onLeave, getUpdate, chatEnabled = false } = {}) {
   const endpoint = apiOrigin ? new URL('/api/photo-rooms', apiOrigin).href : '/api/photo-rooms';
+  const readAppearance = appearance => avatarAppearance(appearance, chatEnabled || !apiOrigin);
   const request = (path, body, options) => post(endpoint + path, body, {
     credentials: apiOrigin ? 'omit' : 'same-origin',
     redirect: apiOrigin ? 'error' : 'follow',
@@ -92,6 +103,7 @@ export function createPhotoRoomClient({ apiOrigin, onSnapshot, onError, onLeave,
     const room = {
       snapshot,
       token: response.token,
+      messageId: snapshot.messages?.at(-1)?.id ?? 0,
       controller: new AbortController(),
       buffered: {},
       failures: 0,
@@ -108,10 +120,11 @@ export function createPhotoRoomClient({ apiOrigin, onSnapshot, onError, onLeave,
     try {
       const latest = { ...buffered, ...getUpdate?.() };
       const payload = { token: room.token };
+      if (chatEnabled) payload.chatAfter = room.messageId;
       if (latest.mapId && room.snapshot.hostId === room.snapshot.participantId) {
         payload.map = latest.mapId;
       }
-      if (latest.appearance !== undefined) payload.appearance = avatarAppearance(latest.appearance);
+      if (latest.appearance !== undefined) payload.appearance = readAppearance(latest.appearance);
       if (latest.position !== undefined) {
         payload.position = mapPosition(latest.position, latest.mapId || room.snapshot.mapId);
       }
@@ -119,6 +132,7 @@ export function createPhotoRoomClient({ apiOrigin, onSnapshot, onError, onLeave,
         payload, { signal: room.controller.signal });
       if (active !== room) return;
       room.snapshot = toSnapshot(response);
+      room.messageId = room.snapshot.messages?.at(-1)?.id ?? room.messageId;
       room.failures = 0;
       onSnapshot?.(room.snapshot);
     } catch (error) {
@@ -148,14 +162,19 @@ export function createPhotoRoomClient({ apiOrigin, onSnapshot, onError, onLeave,
       return Boolean(active && active.snapshot.hostId === active.snapshot.participantId);
     },
     create({ mapId, name, appearance, position } = {}) {
-      return enter('', { map: mapId, name, appearance: avatarAppearance(appearance),
+      return enter('', { map: mapId, name, appearance: readAppearance(appearance),
         position: mapPosition(position, mapId) });
     },
     join(roomId, { name, appearance } = {}) {
-      return enter('/' + encodeURIComponent(roomId) + '/join', { name, appearance: avatarAppearance(appearance) });
+      return enter('/' + encodeURIComponent(roomId) + '/join', { name, appearance: readAppearance(appearance) });
     },
     update(state) {
       if (active) Object.assign(active.buffered, state);
+    },
+    async sendMessage(text) {
+      if (!chatEnabled || !active) throw new Error('ルームに参加してください。');
+      const { snapshot, token, controller } = active;
+      await request('/' + encodeURIComponent(snapshot.roomId) + '/chat', { token, text }, { signal: controller.signal });
     },
     leave({ keepalive = false } = {}) {
       ++generation;

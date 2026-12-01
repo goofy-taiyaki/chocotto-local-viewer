@@ -292,9 +292,14 @@
       const shadowHeight = player.seated ? 14 : 12;
       ctx.drawImage(this.footShadow, -shadowWidth / 2, -2 - shadowHeight / 2, shadowWidth, shadowHeight);
       if (strip && widthOf(strip.image) >= strip.width && heightOf(strip.image) >= strip.height) {
+        const elapsed = Math.max(0, this.lastTick - player.clipStarted);
+        strip.effects?.draw(ctx, elapsed, false);
+        ctx.save();
         if (player.flipped) ctx.scale(-1, 1);
         ctx.drawImage(strip.image, player.frame * strip.width, 0, strip.width, strip.height,
           -strip.anchorX, -strip.anchorY, strip.width, strip.height);
+        ctx.restore();
+        strip.effects?.draw(ctx, elapsed, true);
       } else {
         // Show the participant while the locally rendered outfit is still loading.
         ctx.fillStyle = '#fff4cd';
@@ -345,7 +350,7 @@
       const players = [...this.guests];
       if (this.clip) players.push({
         x: this.x, y: this.y, clip: this.clip, frame: this.frame,
-        flipped: this.flipped, seated: this.clip === this.frames.sit,
+        flipped: this.flipped, seated: this.clip === this.frames.sit, clipStarted: this.clipStarted,
       });
       players.sort((a, b) => a.y - b.y);
       for (const player of players) this.drawPlayer(ctx, player);
@@ -377,7 +382,9 @@
         delay = Math.min(delay, frame.delay);
       }
       this.draw(this.ctx, true);
-      if (this.moving) this.raf = requestAnimationFrame(this.tick);
+      if (this.moving || this.clip?.effects || this.guests.some(guest => guest.clip?.effects)) {
+        this.raf = requestAnimationFrame(this.tick);
+      }
       else if (delay < Infinity) {
         this.timer = setTimeout(() => { this.raf = requestAnimationFrame(this.tick); }, Math.ceil(delay));
       }

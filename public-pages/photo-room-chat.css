@@ -1,0 +1,37 @@
+.photo-room-chat {
+  min-width: 0;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--archive-border);
+  border-radius: 8px;
+  background: var(--archive-surface-raised);
+}
+.photo-room-chat summary { cursor: pointer; font-weight: 700; }
+.photo-room-chat-history {
+  max-height: 6.5rem;
+  min-height: 2rem;
+  margin-block: 6px;
+  padding: 4px 7px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  background: var(--archive-surface);
+  border-radius: 5px;
+}
+.photo-room-chat-history ol { margin: 0; padding: 0; list-style: none; }
+.photo-room-chat-history li + li { margin-top: 3px; }
+.photo-room-chat-history strong { color: var(--archive-accent); }
+.photo-room-chat-history p { color: var(--archive-muted); }
+.photo-room-chat-compose { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
+.photo-room-chat-status:empty { display: none; }
+@media (min-width: 760px) {
+  .photo-room-with-chat {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(270px, .8fr);
+    align-items: start;
+    gap: 12px;
+  }
+  .photo-room-with-chat .photo-room-controls label { min-width: 0; }
+  .photo-room-with-chat #photoRoomInvite { min-width: 0; width: min(20rem, 32vw); }
+  .photo-room-chat { margin-top: 0; }
+}

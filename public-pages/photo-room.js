@@ -1,4 +1,4 @@
-import { createPhotoRoomClient } from './photo-room-client.js?v=cd3269ba4e74';
+import { createPhotoRoomClient } from './photo-room-client.js?v=bad586fa1be6';
 
 const apiOrigin = document.querySelector('meta[name="photo-room-api-origin"]')?.content;
 const roomPattern = /^[A-Za-z0-9_-]{8,64}$/;
@@ -13,7 +13,7 @@ function bind({ dialog, openStudio: open, readFrames, selectMap, setMapLocked, s
   panel.setAttribute('aria-label', '撮影ルーム');
   panel.innerHTML = `
     <div class="photo-room-controls">
-      <label>表示名 <input id="photoRoomName" maxlength="24" autocomplete="off"></label>
+      <label>表示名 <input id="photoRoomName" maxlength="24" autocomplete="off" placeholder="匿名"></label>
       <button id="photoRoomCreate" type="button">ルームを作る</button>
       <button id="photoRoomJoin" type="button" hidden>ルームに参加</button>
       <button id="photoRoomLeave" type="button" hidden>退出</button>
@@ -35,26 +35,34 @@ function bind({ dialog, openStudio: open, readFrames, selectMap, setMapLocked, s
   const members = byId('photoRoomMembers');
   const status = byId('photoRoomStatus');
   const initialNote = invitedRoom ? '招待されたルームに参加できます。' : '';
+  let anonymous = false;
   let snapshot = null;
   let working = false;
   let connectionLost = false;
   let action = 0;
   const sprites = new Map();
+  const createChat = window.ChocPhotoRoomChat;
 
   const client = createPhotoRoomClient({
     apiOrigin,
+    chatEnabled: Boolean(createChat),
     getUpdate() {
       const state = getState();
       if (!state?.ready) return null;
       return { mapId: state.mapId, appearance: state.appearance, position: state.position };
     },
     onSnapshot(next) {
+      if (!snapshot) {
+        const player = next.participants.find(person => person.id === next.participantId);
+        if (player) name.value = player.name;
+      }
       if (!snapshot || connectionLost || snapshot.hostId !== next.hostId) {
         status.textContent = next.hostId === next.participantId
           ? 'ルームを開いています。' : 'ルームに参加しています。';
       }
       connectionLost = false;
       snapshot = next;
+      chat?.update(next.roomId, next.messages);
       onStateChange();
     },
     onError(error) {
@@ -66,6 +74,7 @@ function bind({ dialog, openStudio: open, readFrames, selectMap, setMapLocked, s
       if (error) status.textContent = error.message;
     },
   });
+  const chat = createChat?.(panel, text => client.sendMessage(text));
 
   function releaseSprite(entry) {
     entry.controller.abort();
@@ -147,6 +156,8 @@ function bind({ dialog, openStudio: open, readFrames, selectMap, setMapLocked, s
 
   function clearRoom() {
     snapshot = null;
+    chat?.update(null);
+    if (anonymous) name.value = '';
     connectionLost = false;
     invite.value = '';
     members.textContent = '';
@@ -161,7 +172,9 @@ function bind({ dialog, openStudio: open, readFrames, selectMap, setMapLocked, s
     working = true;
     status.textContent = 'ルームに接続しています。';
     onStateChange();
-    const profile = { ...state, name: name.value.trim() || 'ゲスト' };
+    const displayName = name.value.trim();
+    anonymous = !displayName;
+    const profile = { ...state, name: displayName || '匿名' };
     try {
       if (roomId) await client.join(roomId, profile);
       else await client.create(profile);
