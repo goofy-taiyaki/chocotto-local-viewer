@@ -59,6 +59,18 @@ html[data-theme] {
   --font-primary: 'M PLUS Rounded 1c', Meiryo, sans-serif;
   background: var(--archive-bg);
 }
+.archive-public-notice {
+  margin-block: 12px 20px;
+  padding: 10px 14px;
+  border: 1px solid var(--archive-border);
+  border-radius: 10px;
+  background: var(--archive-surface);
+  color: var(--archive-text);
+  font-size: .875rem;
+  line-height: 1.5;
+}
+.archive-public-notice p { margin: 0; }
+.archive-public-notice p + p { margin-top: 4px; }
 html[data-theme] body {
   background: var(--archive-bg) !important;
   background-image: none !important;

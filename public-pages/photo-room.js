@@ -1,4 +1,4 @@
-import { createPhotoRoomClient } from './photo-room-client.js?v=cfa27e65c17f';
+import { createPhotoRoomClient } from './photo-room-client.js?v=de53ad57d2fb';
 
 const apiOrigin = document.querySelector('meta[name="photo-room-api-origin"]')?.content;
 const roomPattern = /^[A-Za-z0-9_-]{8,64}$/;
@@ -75,6 +75,12 @@ function bind({ dialog, openStudio: open, readFrames, selectMap, setMapLocked, s
     },
   });
   const chat = createChat?.(panel, text => client.sendMessage(text));
+  if (apiOrigin && !chat) {
+    const notice = document.createElement('p');
+    notice.id = 'photoRoomChatPaused';
+    notice.textContent = 'ルームチャットは現在利用不可です。';
+    panel.append(notice);
+  }
 
   function releaseSprite(entry) {
     entry.controller.abort();

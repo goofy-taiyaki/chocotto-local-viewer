@@ -39,8 +39,6 @@ js/special_cores_data.js
 local-game-files.js
 map-preview.js
 music-titles.js
-photo-room-chat.css
-photo-room-chat.js
 photo-room-client.js
 photo-room.js
 remembered-game-folder.js

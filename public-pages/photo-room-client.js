@@ -33,17 +33,15 @@ async function post(url, body, { signal, keepalive = false, credentials, redirec
   }
 }
 
-function avatarAppearance(appearance, syncEffects) {
+function avatarAppearance(appearance) {
   const values = appearance instanceof URLSearchParams ? Object.fromEntries(appearance) : appearance;
   const result = Object.fromEntries(avatarFields
     .filter(field => typeof values?.[field] === 'string')
     .map(field => [field, values[field]]));
-  if (syncEffects) {
-    if (values?.refineAura === '8') result.refineAura = values.refineAura;
-    if (typeof values?.effectItems === 'string' && effectItemIds.test(values.effectItems) &&
-        values.effectItems.split(',').every(id => Number(id) <= 0xffffffff)) {
-      result.effectItems = values.effectItems;
-    }
+  if (values?.refineAura === '8') result.refineAura = values.refineAura;
+  if (typeof values?.effectItems === 'string' && effectItemIds.test(values.effectItems) &&
+      values.effectItems.split(',').every(id => Number(id) <= 0xffffffff)) {
+    result.effectItems = values.effectItems;
   }
   return result;
 }
@@ -68,7 +66,6 @@ function toSnapshot(response) {
 
 export function createPhotoRoomClient({ apiOrigin, onSnapshot, onError, onLeave, getUpdate, chatEnabled = false } = {}) {
   const endpoint = apiOrigin ? new URL('/api/photo-rooms', apiOrigin).href : '/api/photo-rooms';
-  const readAppearance = appearance => avatarAppearance(appearance, chatEnabled || !apiOrigin);
   const request = (path, body, options) => post(endpoint + path, body, {
     credentials: apiOrigin ? 'omit' : 'same-origin',
     redirect: apiOrigin ? 'error' : 'follow',
@@ -125,7 +122,7 @@ export function createPhotoRoomClient({ apiOrigin, onSnapshot, onError, onLeave,
       if (latest.mapId && room.snapshot.hostId === room.snapshot.participantId) {
         payload.map = latest.mapId;
       }
-      if (latest.appearance !== undefined) payload.appearance = readAppearance(latest.appearance);
+      if (latest.appearance !== undefined) payload.appearance = avatarAppearance(latest.appearance);
       if (latest.position !== undefined) {
         payload.position = mapPosition(latest.position, latest.mapId || room.snapshot.mapId);
       }
@@ -163,11 +160,11 @@ export function createPhotoRoomClient({ apiOrigin, onSnapshot, onError, onLeave,
       return Boolean(active && active.snapshot.hostId === active.snapshot.participantId);
     },
     create({ mapId, name, appearance, position } = {}) {
-      return enter('', { map: mapId, name, appearance: readAppearance(appearance),
+      return enter('', { map: mapId, name, appearance: avatarAppearance(appearance),
         position: mapPosition(position, mapId) });
     },
     join(roomId, { name, appearance } = {}) {
-      return enter('/' + encodeURIComponent(roomId) + '/join', { name, appearance: readAppearance(appearance) });
+      return enter('/' + encodeURIComponent(roomId) + '/join', { name, appearance: avatarAppearance(appearance) });
     },
     update(state) {
       if (active) Object.assign(active.buffered, state);
